@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NATT3 | Music</title>
+<meta name="claude:search" content="NATT3 music website with songs as record sleeves on a shelf that slide out and turn to show their covers. An artist portfolio site.">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+*{box-sizing:inherit;margin:0;padding:0}
+body{background:linear-gradient(#fff 35%,#d4d5d6) fixed #d4d5d6;color:#000;font:400 15px/1.5 "Instrument Sans",system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.big,h1,h2,#load{font-family:Anton,Impact,sans-serif;font-weight:400}
+header,footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:16px 20px;flex-wrap:wrap}
+h1{font-size:22px}
+button,.btn{font:inherit;color:#000;background:#0000000f;border:0;border-radius:99px;padding:8px 16px;cursor:pointer;text-decoration:none}
+button:hover,.btn:hover{background:#00000022}
+:focus-visible{outline:2px solid #000;outline-offset:3px}
+[hidden]{display:none!important}
+#stage{position:relative;height:max(400px,calc(100vh - 140px));display:flex;flex-direction:column;justify-content:center;align-items:center;gap:36px;touch-action:pan-y;user-select:none;cursor:pointer;overflow:hidden}
+#shelf{display:flex;align-items:flex-end;justify-content:center;height:280px;flex:none;width:max-content;perspective:1400px;transform-style:preserve-3d}
+.slot{position:relative;width:40px;height:280px;flex:none;transform-style:preserve-3d;transition:width .7s cubic-bezier(.3,.7,.2,1),margin .7s}
+.slot.on{width:260px;margin:0 22px}
+.rec{position:absolute;left:50%;top:0;width:230px;height:100%;margin-left:-115px;transform-style:preserve-3d;transform:translateZ(-115px) rotateY(90deg);transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.on .rec{transform:translateZ(-19px)}
+.cover,.spine{position:absolute;top:0;height:100%;background:var(--c);color:#fff;backface-visibility:hidden;font-weight:600;text-shadow:0 1px 6px #0009}
+.cover{left:0;width:230px;transform:translateZ(19px);padding:20px;font-size:28px;line-height:1.15;display:flex;flex-direction:column;justify-content:space-between}
+.spine{left:96px;width:38px;transform:rotateY(-90deg) translateZ(115px);writing-mode:vertical-rl;padding:14px 0;line-height:38px;white-space:nowrap;overflow:hidden}
+#title{font-size:17px;font-weight:600;position:relative}
+#page{max-width:760px;margin:auto;padding:0 20px 30px;animation:in .7s both}
+#stage{animation:in .7s both}
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+h2{font-size:34px;margin:28px 0 8px}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 0;border-top:1px solid #0002}
+.row b{flex:1 1 160px}
+i.sw{width:40px;height:40px;background:var(--c)}
+dialog{margin:auto;width:min(420px,calc(100% - 24px));max-height:85vh;border:0;border-radius:6px;padding:18px;background:#fff;color:#000}
+dialog::backdrop{background:#000b}
+dialog>*+*,fieldset>*+*{margin-top:10px}
+label{display:block;font-size:13px}
+input{display:block;width:100%;font:inherit;padding:7px;border:1px solid #bbb;border-radius:4px}
+input[type=color]{height:38px;padding:2px}
+fieldset{border:1px solid #ddd;padding:12px}
+
+/* Liquid glass */
+.orb{position:fixed;z-index:-1;border-radius:50%;width:70vmax;height:70vmax;filter:blur(70px);opacity:.38;background:var(--glow,#b9a77c);pointer-events:none;transition:background-color .8s}
+.orb.a{left:-25vmax;top:-20vmax}.orb.b{right:-30vmax;bottom:-30vmax;opacity:.28}
+h1,#title,footer>div,dialog{background:linear-gradient(135deg,#ffffffb3,#ffffff40 45%,#ffffff73);border:1px solid #ffffffd9;box-shadow:inset 0 1px 1px #fff,inset 0 -6px 14px #ffffff59,0 10px 30px #0000001f;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
+h1{padding:4px 18px;border-radius:99px}
+#title{padding:8px 22px;border-radius:99px;max-width:90vw;text-align:center}
+footer>div{display:flex;gap:6px;padding:7px;border-radius:99px}
+button,.btn{min-height:44px;display:inline-flex;align-items:center;justify-content:center;background:#ffffff8c;box-shadow:inset 0 1px 0 #fff,0 1px 4px #0000001a;transition:transform .2s,background-color .2s;-webkit-tap-highlight-color:transparent}
+button:hover,.btn:hover{background:#fff}
+button:active,.btn:active{transform:scale(.94)}
+button:disabled{opacity:.55;cursor:default}
+#listen{background:#000;color:#fff;padding:8px 24px}
+.cover::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(125deg,#ffffff80,#ffffff14 32%,transparent 55%,#ffffff40);box-shadow:inset 0 0 0 1px #ffffff80}
+dialog{border-radius:28px;background:#ffffffd1}
+dialog::backdrop{background:#0004;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#box .btn,#box p button{margin:0 4px 8px 0}
+#shelf{transition:translate .7s cubic-bezier(.3,.7,.2,1)}
+@media (max-width:599px){header,footer{justify-content:center;padding:12px}#stage{height:max(400px,calc(100svh - 150px))}dialog{margin:auto auto 8px}}
+@media (prefers-reduced-transparency:reduce){h1,#title,footer>div,dialog{background:#fff;-webkit-backdrop-filter:none;backdrop-filter:none}.orb{display:none}}
+/* CD: spinning face, fixed light reflections, centre hub */
+.disc{position:absolute;left:5px;top:30px;width:220px;height:220px;border-radius:50%;opacity:0;transform:translateZ(16px);box-shadow:0 6px 18px #0006;transition:translate .5s,opacity .3s}
+.disc i,.disc::after,.disc b{position:absolute;border-radius:50%}
+.disc i{inset:0;background:var(--c) center/cover;animation:spin 4s linear infinite paused}
+.disc i::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-radial-gradient(circle,#0000 0 2px,#0000004d 2px 3px,#ffffff40 3px 4px);box-shadow:inset 0 0 0 3px #fff9}
+.disc::after{content:"";inset:0;background:conic-gradient(from 20deg,#0000,#ffffffb3 30deg,#7fd8ff66 48deg,#0000 80deg 160deg,#ff9be066 195deg,#ffffffb3 215deg,#fff3a066 232deg,#0000 265deg);mix-blend-mode:screen}
+.disc b{inset:36%;z-index:1;background:radial-gradient(circle,#d8dadd 0 30%,#fff 31% 62%,#ffffffa6 63%)}
+.on .disc{opacity:1;translate:48% 0;transition:translate .8s .4s cubic-bezier(.2,.9,.3,1.15),opacity .2s .4s}
+.on .disc i{animation-play-state:running}
+@keyframes spin{to{rotate:1turn}}
+.cover video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;backface-visibility:hidden}
+#bg video{width:100%;height:100%;object-fit:cover}
+#bg::after{content:"";position:absolute;inset:0}
+#bg.film::after{background:#ffffff59}
+footer>div{flex-wrap:wrap;justify-content:center}
+.slot.on{margin-right:125px}
+.cover{background-size:cover;background-position:center}
+#bg{position:fixed;inset:0;z-index:-2;background:center/cover no-repeat;pointer-events:none}
+header button{background:#ffffffb3}
+details{border:1px solid #0002;border-radius:16px;padding:10px 12px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details>*+*{margin-top:10px}
+input{min-height:40px;border-radius:12px;background:#fff}
+input,textarea{color:#000!important;-webkit-text-fill-color:#000;caret-color:#000;background:#fff!important;color-scheme:light}
+textarea{display:block;width:100%;font:inherit;padding:8px;border:1px solid #bbb;border-radius:12px}
+dialog button{color:#000}
+#unreleased{max-width:520px;margin:10px auto 30px;padding:16px 20px;width:calc(100% - 24px);border-radius:24px;background:#ffffff80;border:1px solid #ffffffd9;box-shadow:inset 0 1px 1px #fff,0 10px 30px #0000001f;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
+#unreleased h2{font-size:22px;margin:0 0 6px}
+#unreleased li{list-style:none;padding:8px 0;border-top:1px solid #0002}
+.pick{display:flex;justify-content:space-between;align-items:center;gap:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div class="orb a"></div><div class="orb b"></div>
+<header><h1></h1><span><button id="sound" aria-pressed="false">Previews off</button></span></header>
+<main id="stage" aria-label="Songs. Point or swipe to browse, tap the open sleeve to listen."><div id="shelf"></div><p id="title" aria-live="polite"></p></main>
+<footer style="justify-content:center"><div><button id="prev">Previous</button><button id="listen">Listen</button><a id="watch" class="btn" target="_blank" rel="noopener" hidden>Watch video</a><button id="next">Next</button></div></footer>
+<section id="unreleased"><h2>Unreleased</h2><ul></ul></section>
+<dialog id="box"></dialog>
+<script>
+const $=id=>document.getElementById(id), stage=$("stage"), shelf=$("shelf"), box=$("box");
+const STORES=["Spotify","Apple Music","YouTube Music","Boomplay","Audiomack"];
+const COLORS=["#e8651c","#1fa53a","#161616","#b9a77c","#1226c4","#8b8f7a","#d9708f","#5b2a86"];
+let data={name:"NATT3",youtube:"",videos:[],albums:[{title:"Album one",url:"",color:"#161616"}],
+ songs:COLORS.map((c,i)=>({title:"Song "+(i+1),color:c,links:{}}))};
+let cur=3, slots=[];
+function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
+const safe=u=>/^https:\/\//i.test(u||"");
+const link=(text,u)=>safe(u)?el("a",{className:"btn",href:u,target:"_blank",rel:"noopener",textContent:text}):el("button",{textContent:text+" (no link yet)",disabled:true});
+const tint=(e,c)=>(e.style.setProperty("--c",c),e);
+function select(i){const n=data.songs.length;if(!n){$("title").textContent="No songs yet";return}
+ cur=(i+n)%n;slots.forEach((s,k)=>s.classList.toggle("on",k===cur));$("title").textContent=data.songs[cur].title;
+ document.documentElement.style.setProperty("--glow",data.songs[cur].color);center();
+ slots.forEach((s,k)=>{const v=s.querySelector("video");if(v)k===cur?v.play().catch(()=>{}):v.pause()});
+ const y=data.songs[cur].youtube,w=$("watch");w.hidden=!safe(y);if(safe(y))w.href=y;
+ if(soundOn&&played!==cur)preview()}
+const phone=()=>innerWidth<600;
+function center(){shelf.style.translate=(phone()?20*data.songs.length-21-40*cur:0)+"px"}
+function fit(){shelf.style.zoom=Math.min(1.3,innerWidth/(phone()?360:data.songs.length*40+420),(stage.clientHeight||500)/440);center()}
+function listen(s){if(!s)return;stop();
+ box.replaceChildren(el("h2",{textContent:s.title}),el("p",{},...(safe(s.youtube)?[link("Watch video",s.youtube)," "]:[]),...STORES.flatMap(n=>[link(n,s.links?.[n])," "])),el("button",{textContent:"Close",onclick:()=>box.close()}));box.showModal()}
+const media=p=>/^media\/[\w.-]+$/.test(p||"")?p:"";
+const pic=p=>media(p)?`url("${p}")`:"";
+function background(){
+ const src=media(data.bgVideo),old=$("bg").querySelector("video");
+ $("bg").classList.toggle("film",!!src);
+ if(old?.getAttribute("src")===src)return; old?.remove();
+ if(src){const v=el("video",{src,muted:true,loop:true,autoplay:true,playsInline:true});$("bg").append(v);v.play().catch(()=>{})}
+}
+/* 10 second previews with fade in and fade out */
+let audio,ctx,gain,stopAt,soundOn=false,played=-1;
+function stop(){clearTimeout(stopAt);audio?.pause()}
+function preview(){
+ played=cur;stop();if(!soundOn||box.open)return;
+ const s=data.songs[cur],src=media(s?.sample)||media(s?.video);if(!src)return;
+ gain.gain.cancelScheduledValues(0);gain.gain.value=0;
+ audio.src=src+"#t="+Math.max(0,+s.start||0);
+ audio.onplaying=()=>{audio.onplaying=null;const t=ctx.currentTime,g=gain.gain;
+  g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(1,t+1.5);g.setValueAtTime(1,t+8);g.linearRampToValueAtTime(0,t+10);
+  stopAt=setTimeout(stop,10000)};
+ audio.play().catch(()=>{});
+}
+$("sound").onclick=()=>{soundOn=!soundOn;
+ $("sound").textContent=soundOn?"Previews on":"Previews off";$("sound").setAttribute("aria-pressed",soundOn);
+ if(soundOn){if(!ctx){audio=new Audio();ctx=new AudioContext();gain=ctx.createGain();ctx.createMediaElementSource(audio).connect(gain).connect(ctx.destination)}
+  ctx.resume();preview()}else stop()};
+$("stage").addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){stop();played=-1}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop()});
+function render(){
+ stop();played=-1;
+ background();
+ const u=(data.unreleased||"").split("\n").filter(t=>t.trim());
+ document.querySelector("#unreleased ul").replaceChildren(...(u.length?u:["Nothing here yet"]).map(t=>el("li",{textContent:t})));
+ $("bg").style.backgroundImage=data.bg?"linear-gradient(#ffffff59,#ffffff59),"+pic(data.bg):"";
+ document.title=data.name+" | Music";
+ document.querySelector("h1").textContent=data.name;
+ slots=data.songs.map((s,i)=>{const d=tint(el("div",{className:"slot"},el("div",{className:"rec"},el("div",{className:"disc"},el("i"),el("b")),
+   el("div",{className:"cover"},el("span",{textContent:s.title}),el("small",{textContent:data.name})),
+   el("div",{className:"spine"},s.title))),s.color);
+   if(s.img)d.querySelectorAll(".cover,.disc i").forEach(x=>x.style.backgroundImage=pic(s.img));if(media(s.video))d.querySelector(".cover").prepend(el("video",{src:media(s.video),muted:true,loop:true,playsInline:true,preload:"metadata"}));d.dataset.i=i;return d});
+ shelf.replaceChildren(...slots); fit(); select(Math.min(cur,slots.length-1));
+}
+addEventListener("resize",fit);
+const at=x=>Math.max(0,Math.min(data.songs.length-1,Math.floor((x/innerWidth-.15)/.7*data.songs.length)));
+let sx=0,px=0,hit=null;
+stage.onpointerdown=e=>{sx=px=e.clientX;hit=e.target.closest(".slot")};
+stage.onpointermove=e=>{if(box.open)return;
+ if(e.pointerType==="mouse"){if(!phone())select(at(e.clientX))}
+ else if(Math.abs(e.clientX-px)>45){select(cur+(e.clientX<px?1:-1));px=e.clientX}};
+stage.onpointerup=e=>{if(!hit||Math.abs(e.clientX-sx)>8)return;const i=+hit.dataset.i;
+ if(e.pointerType==="mouse"||i===cur)listen(data.songs[cur]);else select(i)};
+$("prev").onclick=()=>select(cur-1);$("next").onclick=()=>select(cur+1);
+addEventListener("keydown",e=>{if(box.open)return;
+ if(e.key==="ArrowLeft")select(cur-1);if(e.key==="ArrowRight")select(cur+1);
+ if(e.key==="Enter"&&e.target===document.body)listen(data.songs[cur])});
+$("prev").blur();$("listen").onclick=()=>listen(data.songs[cur]);
+render();
+
+/* Content is written by the NATT3 Studio phone app into content.json */
+(async()=>{try{const r=await fetch("content.json?t="+Date.now(),{cache:"no-store"});
+ if(r.ok){const d=await r.json();if(Array.isArray(d.songs)){data=d;render()}}}catch(e){}})();
+</script>
+</body>
+</html>
