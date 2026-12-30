@@ -146,6 +146,16 @@ h1,#title,footer>div{background:#ffffffc4}
 .al-stk{left:69%;top:76%;width:22%;aspect-ratio:1;background:center/cover;border:5px solid #fff;rotate:-3deg;box-shadow:0 4px 10px #0004}
 .al.open .al-case{translate:0 -8px}
 .al.open .al-cd{top:39.5%;rotate:45deg}
+#videos{width:calc(100% - 24px);margin:0 auto 35px;text-align:center}
+#videos h2{margin:24px 0}
+.tv{margin:auto;padding:var(--frame,12px);border-radius:var(--rad,28px);background:linear-gradient(135deg,color-mix(in srgb,var(--tint,#fff) 75%,transparent),color-mix(in srgb,var(--tint,#fff) 30%,transparent) 45%,color-mix(in srgb,var(--tint,#fff) 55%,transparent));border:1px solid #ffffffd9;box-shadow:inset 0 1px 1px #fff,inset 0 -6px 14px #ffffff59,0 18px 40px #0003}
+.tv-screen{position:relative;overflow:hidden;background:#000;border-radius:max(4px,calc(var(--rad,28px) - var(--frame,12px)))}
+.tv-screen iframe,.tv-screen img{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.tv-glare{position:absolute;inset:0;pointer-events:none;opacity:var(--glare,.15);background:linear-gradient(115deg,#fff 0,#ffffff59 22%,#0000 38% 62%,#ffffff8c 66%,#0000 74%)}
+#tvpick{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+#tvpick [aria-pressed=true]{background:#000;color:#fff}
+#credit{text-align:center;padding:10px 20px 34px;font-size:14px}
+#credit b{display:block;font:400 19px Anton,Impact,sans-serif}
 </style>
 </head>
 <body>
@@ -154,7 +164,9 @@ h1,#title,footer>div{background:#ffffffc4}
 <main id="stage" aria-label="Songs. Point or swipe to browse, tap the open sleeve to listen."><div id="shelf"></div><p id="title" aria-live="polite"></p></main>
 <footer style="justify-content:center"><div><button id="prev">Previous</button><button id="listen">Listen</button><a id="watch" class="btn" target="_blank" rel="noopener" hidden>Watch video</a><button id="next">Next</button></div></footer>
 <section id="albums" hidden><h2>Albums &amp; EPs</h2><div id="alrow"></div></section>
+<section id="videos" hidden><h2>Videos</h2><div id="tvbox"></div><div id="tvpick"></div></section>
 <section id="unreleased"><h2>Unreleased</h2><ul></ul></section>
+<p id="credit"><b>Created by Nathan Antonio Oketcho</b>Made for the creative expression of musical artists.</p>
 <dialog id="box"></dialog>
 <script>
 const $=id=>document.getElementById(id), stage=$("stage"), shelf=$("shelf"), box=$("box");
@@ -256,7 +268,7 @@ const ALART={"#31529f":"radial-gradient(circle at 70% 36%,#fff 0 7%,#ffffff55 9%
 function albums(){
  const list=data.albums||[];$("albums").hidden=!list.length;
  $("alrow").replaceChildren(...list.map(a=>{
-  const c=a.color||"#31529f",art=pic(a.img)||ALART[c]||"linear-gradient(170deg,color-mix(in srgb,var(--c) 70%,#000),var(--c) 55%,color-mix(in srgb,var(--c) 40%,#fff))";
+  const c=a.color||"#31529f",plain=ALART[c]||"linear-gradient(170deg,color-mix(in srgb,var(--c) 70%,#000),var(--c) 55%,color-mix(in srgb,var(--c) 40%,#fff))",art=pic(a.img)?pic(a.img)+","+plain:plain;
   const part=name=>{const e=el("div",{className:name});e.style.backgroundImage=art;return e};
   const card=tint(el("div",{className:"al",tabIndex:0},el("div",{className:"al-tray"}),el("div",{className:"al-cd"},el("span",{textContent:data.name})),
    el("div",{className:"al-case"},part("al-sleeve"),el("b",{textContent:data.name+" · "+a.title}),el("h3",{textContent:a.title}),el("em",{textContent:a.type||"Album"})),part("al-stk")),c);
@@ -267,7 +279,33 @@ function albums(){
   card.onpointerleave=e=>{if(e.pointerType==="mouse")card.classList.remove("open")};
   card.onclick=act;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}};
   return card}))}
+/* Videos: YouTube links in a glass casing */
+const TV={glare:15,width:720,round:28,frame:12,tint:"#ffffff",shape:"16:9",auto:true};
+const ytid=u=>((u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/)||[])[1];
+let tvAt=0,tvSeen=false,tvWatch;
+function videos(){
+ const list=(data.videos||[]).filter(v=>v&&ytid(v.url)),t={...TV,...data.tv};$("videos").hidden=!list.length;tvWatch?.disconnect();tvSeen=false;
+ if(!list.length){$("tvbox").replaceChildren();$("tvpick").replaceChildren();return}
+ tvAt=Math.min(tvAt,list.length-1);
+ const [w,h]=String(t.shape).split(":").map(Number),ratio=w/h||16/9;
+ const screen=el("div",{className:"tv-screen"}),tv=el("div",{className:"tv"},screen);screen.style.aspectRatio=ratio;
+ tv.style.maxWidth=Math.min(+t.width||720,ratio<1?380:ratio===1?560:1000)+"px";
+ [["--frame",t.frame+"px"],["--rad",t.round+"px"],["--tint",t.tint],["--glare",t.glare/100]].forEach(([k,v])=>tv.style.setProperty(k,v));
+ const show=()=>{const v=list[tvAt],id=ytid(v.url),glare=el("div",{className:"tv-glare"});
+  /* YouTube will not play inside the app's preview, so show the picture there */
+  const view=P||location.protocol==="file:"?el("img",{src:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg",alt:v.title||"Music video"}):
+   el("iframe",{title:v.title||"Music video",allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowFullscreen:true,referrerPolicy:"strict-origin-when-cross-origin",
+    src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1&rel=0&enablejsapi=1&loop=1&playlist="+id+(t.auto?"&autoplay=1&mute=1":"")});
+  screen.replaceChildren(view,glare);[...$("tvpick").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===tvAt))};
+ $("tvbox").replaceChildren(tv);
+ $("tvpick").replaceChildren(...(list.length>1?list.map((v,i)=>el("button",{textContent:v.title||"Video "+(i+1),onclick:()=>{tvAt=i;tvSeen=true;show()}})):[]));
+ /* load only once it is on screen; pause when scrolled away */
+ const say=f=>screen.querySelector("iframe")?.contentWindow?.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*");
+ tvWatch=new IntersectionObserver(([x])=>{if(x.isIntersecting){if(!tvSeen){tvSeen=true;show()}else if(t.auto)say("playVideo")}else say("pauseVideo")},{threshold:.3});tvWatch.observe(tv)}
+/* starting the video turns sleeve previews off, so the two don't play over each other */
+addEventListener("blur",()=>setTimeout(()=>{if(soundOn&&document.activeElement?.closest?.("#tvbox"))$("sound").click()}));
 function render(){
+ videos();
  albums();
  data.songs.forEach(one);
  stop();played=-1;
