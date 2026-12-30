@@ -104,6 +104,10 @@ dialog button{color:#000}
 [data-case=jewel] .cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:repeating-linear-gradient(#fff3 0 2px,#0000 2px 5px) #111}
 [data-case=disc] .cover em{position:absolute;bottom:46px}
 [data-case=jewel] .cover::after{border:5px solid #ffffff4d;box-shadow:inset 0 0 0 1px #fff,0 0 0 1px #fff9;background:linear-gradient(120deg,#ffffff66,transparent 35%)}
+#shelf.swipe{width:230px;display:block;position:relative;translate:none!important}
+.swipe .slot{position:absolute;top:0;left:95px;width:40px!important;margin:0!important;transition:none}
+.swipe .rec{transition:none;will-change:transform}
+.swipe .disc{transition:none!important}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .cover,.spine{isolation:isolate}
 .spine{overflow:hidden}
@@ -157,12 +161,30 @@ function select(i){const n=data.songs.length;if(!n){$("title").textContent="No s
  const y=data.songs[cur].youtube,w=$("watch");w.hidden=!safe(y);if(safe(y))w.href=y;
  if(soundOn&&played!==cur)preview()}
 const phone=()=>innerWidth<600;
-function center(){shelf.style.translate=(phone()?20*data.songs.length-21-40*cur:0)+"px"}
-function fit(){shelf.style.zoom=Math.min(1.3,innerWidth/(phone()?450:data.songs.length*40+420),(stage.clientHeight||500)/440);center()}
+/* Phone shelf: sleeves follow the finger. Only transforms change, so nothing reflows while moving. */
+let pos=null,anim=0,drag=null;
+function pose3d(){slots.forEach((s,k)=>{const d=k-pos,a=Math.abs(d),f=Math.max(0,1-a),far=d>0?235:150;
+ s.style.transform=`translateX(${Math.sign(d)*(a<1?a*far:far+(a-1)*42)}px)`;s.style.visibility=a>7?"hidden":"";
+ s.querySelector(".rec").style.transform=`translateZ(${-115+96*f}px) rotateY(${90-90*f}deg)`;
+ const c=s.querySelector(".disc"),out=Math.max(0,(f-.55)/.45);c.style.opacity=out;c.style.translate=48*out+"% 0"})}
+function glide(to){cancelAnimationFrame(anim);if(pos===null){pos=to;return pose3d()}
+ const from=pos,t0=performance.now(),ms=Math.min(520,260+Math.abs(to-from)*90);
+ const step=now=>{const t=Math.min(1,(now-t0)/ms);pos=from+(to-from)*(1-Math.pow(1-t,3));pose3d();if(t<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
+function swipe(e){
+ if(!drag){if(Math.abs(e.clientX-sx)<6)return;cancelAnimationFrame(anim);drag={x:e.clientX,p:pos,v:0,lx:e.clientX,t:e.timeStamp};stage.setPointerCapture(e.pointerId)}
+ const unit=120*(+shelf.style.zoom||1),n=data.songs.length-1;let p=drag.p-(e.clientX-drag.x)/unit;
+ if(p<0)p*=.3;else if(p>n)p=n+(p-n)*.3;
+ drag.v=(drag.lx-e.clientX)/unit/Math.max(8,e.timeStamp-drag.t);drag.lx=e.clientX;drag.t=e.timeStamp;pos=p;pose3d();
+ const i=Math.max(0,Math.min(n,Math.round(p)));
+ if(i!==cur){cur=i;slots.forEach((s,k)=>s.classList.toggle("on",k===i));$("title").textContent=data.songs[i].title}}
+function settle(e){if(!drag)return;const n=data.songs.length-1,fling=e.timeStamp-drag.t<90?Math.max(-2,Math.min(2,drag.v*170)):0;
+ const to=Math.max(0,Math.min(n,Math.round(pos+fling)));drag=null;select(to)}
+function center(){shelf.style.translate="0px";if(phone()&&slots.length)glide(cur)}
+function fit(){const sw=phone();if(shelf.classList.contains("swipe")&&!sw)slots.forEach(s=>[s,s.querySelector(".rec"),s.querySelector(".disc")].forEach(x=>{x.style.transform=x.style.opacity=x.style.translate=x.style.visibility=""}));shelf.classList.toggle("swipe",sw);shelf.style.zoom=Math.min(1.3,innerWidth/(phone()?450:data.songs.length*40+420),(stage.clientHeight||500)/440);center()}
 function listen(s){if(!s)return;stop();
  box.replaceChildren(el("h2",{textContent:s.title}),el("p",{},...(safe(s.youtube)?[link("Watch video",s.youtube)," "]:[]),...STORES.flatMap(n=>[link(n,s.links?.[n])," "])),el("button",{textContent:"Close",onclick:()=>box.close()}));box.showModal()}
 const media=p=>/^media\/[\w.-]+$/.test(p||"")?(P?.map[p]||p):"";
-const pic=p=>media(p)?`url("${p}")`:"";
+const pic=p=>media(p)?`url("${media(p)}")`:"";
 function drawBg(root,d,url){
  root._d=d;const vid=url(d.bgVideo),src=vid||url(d.bg),tag=vid?"video":"img";
  let n=root.querySelector(":scope>video,:scope>img");
@@ -206,7 +228,10 @@ $("sound").onclick=()=>{soundOn=!soundOn;
   ctx.resume();preview()}else stop()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(soundOn)preview()});
 box.addEventListener("close",()=>{if(soundOn)preview()});
+/* a sleeve shows a photo OR a video: if both are stored, keep the newer upload */
+function one(s){if(s.img&&s.video){const t=p=>+(p.match(/\d{10,}/)||[0])[0];if(t(s.video)>t(s.img))s.img="";else s.video=""}}
 function render(){
+ data.songs.forEach(one);
  stop();played=-1;
  background();
  const u=(data.unreleased||"").split("\n").filter(t=>t.trim());
@@ -217,7 +242,7 @@ function render(){
    el("div",{className:"cover"},el("span",{textContent:s.title}),el("em",{textContent:"Tap to listen"}),el("small",{textContent:data.name})),
    el("div",{className:"spine"},el("span",{textContent:s.title})))),s.color);
    if(pic(s.img))d.querySelector(".disc i").style.backgroundImage=pic(s.img);d.dataset.case=s.case||"";if(pic(s.img)||media(s.video)||s.case==="disc")d.querySelectorAll(".cover,.spine").forEach(f=>{const w=el("div",{className:"wrap"});if(pic(s.img))w.style.backgroundImage=pic(s.img);if(media(s.video))w.append(el("video",{src:media(s.video)+"#t=0.1",muted:true,loop:true,playsInline:true,preload:"metadata"}));f.prepend(w)});d.dataset.i=i;return d});
- shelf.replaceChildren(...slots); fit(); select(Math.min(cur,slots.length-1));
+ shelf.replaceChildren(...slots); cancelAnimationFrame(anim);pos=null;drag=null; fit(); select(Math.min(cur,slots.length-1));
 }
 addEventListener("resize",fit);
 const at=x=>Math.max(0,Math.min(data.songs.length-1,Math.floor((x/innerWidth-.15)/.7*data.songs.length)));
@@ -228,11 +253,13 @@ stage.onpointermove=e=>{if(box.open)return;
   // Open the sleeve under the pointer. The small distance check stops flicker while sleeves slide.
   const t=e.target.closest(".slot");if(phone()||!t||+t.dataset.i===cur||Math.hypot(e.clientX-mx,e.clientY-my)<12)return;
   mx=e.clientX;my=e.clientY;select(+t.dataset.i)}
+ else if(phone()){if(e.buttons)swipe(e)}
  else{const dx=e.clientX-px;
   if(hit!==undefined&&((cur===0&&dx>0)||(cur===data.songs.length-1&&dx<0))){pulled=Math.sign(dx)*170*(1-1/(Math.abs(dx)/170+1));shelf.style.transform=pose(pulled)}
   else{if(pulled){pulled=0;shelf.style.transform=""}if(Math.abs(dx)>45){select(cur+(dx<0?1:-1));px=e.clientX}}}};
 const release=()=>{if(pulled){spring(pulled);pulled=0}};
 stage.addEventListener("pointerup",release);stage.addEventListener("pointercancel",release);
+stage.addEventListener("pointerup",settle);stage.addEventListener("pointercancel",settle);
 stage.onpointerup=e=>{if(!hit||Math.abs(e.clientX-sx)>8)return;const i=+hit.dataset.i;
  if(i===cur)listen(data.songs[cur]);else select(i)};
 $("prev").onclick=()=>select(cur-1);$("next").onclick=()=>select(cur+1);
