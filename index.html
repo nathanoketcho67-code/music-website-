@@ -6,6 +6,7 @@
 <title>NATT3 | Music</title>
 <meta name="claude:search" content="NATT3 music website with songs as record sleeves on a shelf that slide out and turn to show their covers. An artist portfolio site.">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Gochi+Hand&display=swap">
 <style>
 :root{color-scheme:light;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 *{box-sizing:inherit;margin:0;padding:0}
@@ -156,6 +157,43 @@ h1,#title,footer>div{background:#ffffffc4}
 #tvpick [aria-pressed=true]{background:#000;color:#fff}
 #credit{text-align:center;padding:10px 20px 34px;font-size:14px}
 #credit b{display:block;font:400 19px Anton,Impact,sans-serif}
+
+
+html[data-design=y2k] *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;text-shadow:none}
+html[data-design=y2k] body{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20baseFrequency%3D%27.85%27%20numOctaves%3D%272%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%20.5%200%200%200%200%20.6%200%200%200%200%20.9%200%200%200%20.14%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27160%27%20height%3D%27160%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),linear-gradient(168deg,#0000 58%,#2c4a8a26 64%,#0000 70%) fixed,#030305!important;color:#f3ece9}
+html[data-design=y2k] .orb,html[data-design=y2k] .cover::after,html[data-design=y2k] .tv-glare{display:none!important}
+html[data-design=y2k] h1,html[data-design=y2k] h2,html[data-design=y2k] h3,html[data-design=y2k] #credit b{font-family:"Archivo Black",Anton,sans-serif;color:#ef563c;letter-spacing:0}
+html[data-design=y2k] h1{background:none!important;border:0!important;box-shadow:none!important}
+html[data-design=y2k] h2{font-size:24px;text-align:center}
+html[data-design=y2k] footer>div,html[data-design=y2k] dialog,html[data-design=y2k] #unreleased,html[data-design=y2k] details,html[data-design=y2k] #form section,html[data-design=y2k] #bar,html[data-design=y2k] fieldset{background:#0b0e14!important;color:#f3ece9;border:1px solid #bfe0ff!important;border-radius:10px!important;box-shadow:0 0 2px #fff,0 0 12px #9cc8ff99,0 0 36px #2f62ff66!important}
+html[data-design=y2k] dialog::backdrop{background:#000d}
+html[data-design=y2k] button,html[data-design=y2k] .btn{font-family:"Archivo Black",sans-serif;font-size:13px;background:#17191f!important;color:#ff6a4f!important;border:0!important;border-bottom:4px solid #000!important;border-radius:3px!important;box-shadow:inset 0 0 0 1px #6d7f99!important}
+html[data-design=y2k] button:active,html[data-design=y2k] .btn:active{transform:translateY(2px);border-bottom-width:2px!important}
+html[data-design=y2k] #listen,html[data-design=y2k] #publish,html[data-design=y2k] #done,html[data-design=y2k] button[aria-pressed=true]{background:#ef563c!important;color:#160500!important}
+html[data-design=y2k] input,html[data-design=y2k] textarea,html[data-design=y2k] select{background:#ffd9ce!important;color:#160500!important;-webkit-text-fill-color:#160500;border:0!important;border-radius:2px!important}
+html[data-design=y2k] input[type=range]{accent-color:#ef563c;background:none!important}
+html[data-design=y2k] #title{font:24px/1.35 "Gochi Hand",cursive;background:repeating-linear-gradient(#0000 0 1.35em,#5a130755 1.35em calc(1.35em + 1px)) #ef563c!important;color:#160500!important;border:0!important;border-radius:4px!important;min-width:230px;box-shadow:0 0 2px #fff,0 0 12px #9cc8ff99,0 0 36px #2f62ff66!important}
+html[data-design=y2k] .cover,html[data-design=y2k] .spine,html[data-design=y2k] .mini,html[data-design=y2k] .cd{border-radius:3px}
+html[data-design=y2k] .cover,html[data-design=y2k] .mini{box-shadow:0 0 2px #fff,0 0 12px #9cc8ff99,0 0 36px #2f62ff66}
+html[data-design=y2k] .cd{border-radius:50%}
+html[data-design=y2k] .cover em,html[data-design=y2k] #strip .mini em{font-family:"Gochi Hand",cursive;font-size:15px;background:#ef563c;color:#160500;border:2px solid #ffd9ce;border-radius:4px;box-shadow:none;rotate:-4deg}
+html[data-design=y2k] .gtext,html[data-design=y2k] #stageview .gtext{font-family:"Archivo Black",sans-serif;color:#ef563c!important;background:none!important;border:0!important;box-shadow:none!important}
+html[data-design=y2k] .stagebg::after,html[data-design=y2k] #bg.film::after{background:#000}
+html[data-design=y2k] #unreleased li,html[data-design=y2k] .row{border-color:#bfe0ff33}
+html[data-design=y2k] #videos{padding:12px 6px 28px;perspective:1100px}
+html[data-design=y2k] .tv{position:relative;padding:14px 14px 0!important;background:repeating-linear-gradient(0deg,#cfe6ff17 0 1px,#0000 1px 5px),repeating-linear-gradient(90deg,#cfe6ff17 0 1px,#0000 1px 5px),linear-gradient(160deg,#27333f,#0b0e14 40%,#1b2430)!important;border:2px solid #d8ecff!important;border-radius:14px!important;box-shadow:0 0 2px #fff,0 0 12px #9cc8ff99,0 0 36px #2f62ff66,0 40px 60px #000!important;animation:tape 7s ease-in-out infinite alternate}
+html[data-design=y2k] .tv:hover,html[data-design=y2k] .tv:focus-within{animation-play-state:paused}
+html[data-design=y2k] .tv::before{content:"NATT3, side A";display:block;font:22px/1.35 "Gochi Hand",cursive;color:#160500;background:repeating-linear-gradient(#0000 0 1.35em,#5a130755 1.35em calc(1.35em + 1px)) #ef563c;padding:6px 14px;border-radius:8px 8px 0 0}
+html[data-design=y2k] .tv::after{content:"";display:block;height:66px;margin:0 6%;background:radial-gradient(circle at 24% 50%,#000 0 8px,#eaf4ff 9px 13px,#0000 14px),radial-gradient(circle at 24% 50%,#0000 0 20px,#ef563c 21px 25px,#0000 26px),radial-gradient(circle at 76% 50%,#000 0 8px,#eaf4ff 9px 13px,#0000 14px),radial-gradient(circle at 76% 50%,#0000 0 20px,#ef563c 21px 25px,#0000 26px),radial-gradient(circle at 4% 70%,#ef563c 0 5px,#0000 6px),radial-gradient(circle at 96% 70%,#ef563c 0 5px,#0000 6px)}
+html[data-design=y2k] .tv-screen{border-radius:0!important;border:6px solid #ef563c;border-top:0}
+@keyframes tape{from{transform:translateY(-6px) rotateX(5deg) rotateY(-6deg) rotate(-2.5deg)}to{transform:translateY(8px) rotateX(2deg) rotateY(5deg) rotate(1.5deg)}}
+@media (prefers-reduced-motion:reduce){html[data-design=y2k] .tv{animation:none;transform:rotate(-2deg)}}
+html[data-design=y2k] .al-tray{background:repeating-linear-gradient(0deg,#cfe6ff17 0 1px,#0000 1px 5px),repeating-linear-gradient(90deg,#cfe6ff17 0 1px,#0000 1px 5px),linear-gradient(160deg,#27333f,#0b0e14 40%,#1b2430)!important;border:2px solid #d8ecff;border-radius:8px;box-shadow:0 0 2px #fff,0 0 12px #9cc8ff99,0 0 36px #2f62ff66}
+html[data-design=y2k] .al-sleeve::after{display:none}
+html[data-design=y2k] .al-sleeve{border-radius:8px;filter:drop-shadow(0 0 8px #9cc8ff99)}
+html[data-design=y2k] .al-case em{background:#ef563c;color:#160500;border-radius:2px}
+html[data-design=y2k] .al-stk{border-color:#ef563c}
+html[data-design=y2k] .al-cd{box-shadow:0 0 0 3px #ef563c}
 </style>
 </head>
 <body>
@@ -222,14 +260,18 @@ function drawBg(root,d,url){
  if(n&&(n.dataset.src!==src)){n.remove();n=null}
  if(!n&&src){n=document.createElement(tag);n.dataset.src=src;
   if(vid){Object.assign(n,{muted:true,autoplay:true,playsInline:true});
-   const from=()=>Math.max(0,+root._d.bgStart||0),again=()=>{if(root._d.bgLoop===false){n.pause();return}n.currentTime=from();n.play().catch(()=>{})};
+   const from=()=>{let f=Math.max(0,+root._d.bgStart||0);if(n.dataset.lite)f=Math.max(0,f-(+root._d.bgLiteFrom||0));return f<n.duration?f:0},again=()=>{if(root._d.bgLoop===false){n.pause();return}n.currentTime=from();n.play().catch(()=>{})};
    n.onloadedmetadata=()=>{n.currentTime=from()};
    n.ontimeupdate=()=>{const l=+root._d.bgLength||0;if(l>0&&!n.paused&&n.currentTime>=from()+l)again()};
    n.onended=again}
   root.prepend(n);
-  if(!vid)n.src=src;else{const v=n,c=navigator.connection,poster=url(d.bgPoster),slow=c&&(c.saveData||/2g/.test(c.effectiveType));if(poster)v.poster=poster;
-   const go=u=>{v.src=u;v.play().catch(()=>{})};
-   if(!(slow&&poster))fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>go(URL.createObjectURL(b))).catch(()=>go(src))}}
+  const v=n,c=navigator.connection,weak=!!c&&(c.saveData||/2g|3g/.test(c.effectiveType)||(c.downlink>0&&c.downlink<2));
+  if(!vid){const lite=url(d.bgLite);if(!lite)v.src=src;else{if(!weak)v.onload=()=>{v.onload=null;const big=new Image();big.onload=()=>v.src=src;big.src=src};v.src=lite}}
+  else{const lite=url(d.bgVideoLite),poster=url(d.bgPoster);if(poster)v.poster=poster;
+   const go=(u,small)=>{if(small)v.dataset.lite=1;v.src=u;v.play().catch(()=>{})};
+   if(lite&&weak)go(lite,true);
+   else if(!(weak&&poster)){const stop=new AbortController(),wait=lite&&setTimeout(()=>stop.abort(),10000);
+    fetch(src,{signal:stop.signal}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{clearTimeout(wait);go(URL.createObjectURL(b))}).catch(()=>{clearTimeout(wait);go(lite||src,!!lite)})}}}
  if(n){const x=d.bgX??50,y=d.bgY??50;n.style.objectPosition=x+"% "+y+"%";n.style.transformOrigin=x+"% "+y+"%";n.style.transform="scale("+(d.bgZoom||1)+")"}
  root.style.setProperty("--wash",src?(d.bgWash??35)/100:0);
  root.querySelectorAll(":scope>.gtext").forEach(e=>e.remove());
@@ -310,6 +352,7 @@ function videos(){
 /* starting the video turns sleeve previews off, so the two don't play over each other */
 addEventListener("blur",()=>setTimeout(()=>{if(soundOn&&document.activeElement?.closest?.("#tvbox"))$("sound").click()}));
 function render(){
+ document.documentElement.dataset.design=data.design||"glass";
  videos();
  albums();
  data.songs.forEach(one);
