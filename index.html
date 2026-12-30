@@ -140,7 +140,7 @@ const COLORS=["#e8651c","#1fa53a","#161616","#b9a77c","#1226c4","#8b8f7a","#d970
 let data={name:"NATT3",youtube:"",videos:[],albums:[{title:"Album one",url:"",color:"#161616"}],
  songs:COLORS.map((c,i)=>({title:"Song "+(i+1),color:c,links:{}}))};
 let cur=3, slots=[];
-const P=window.PREVIEW;if(P)data=P.data;
+const P=window.PREVIEW;if(P){data=P.data;addEventListener("message",e=>{if(e.source!==parent||!e.data?.data)return;data=e.data.data;P.map=e.data.map;render()})}
 function el(tag,props={},...kids){const e=Object.assign(document.createElement(tag),props);e.append(...kids);return e}
 const safe=u=>/^https:\/\//i.test(u||"");
 const link=(text,u)=>safe(u)?el("a",{className:"btn",href:u,target:"_blank",rel:"noopener",textContent:text}):el("button",{textContent:text+" (no link yet)",disabled:true});
@@ -158,7 +158,7 @@ function select(i){const n=data.songs.length;if(!n){$("title").textContent="No s
  if(soundOn&&played!==cur)preview()}
 const phone=()=>innerWidth<600;
 function center(){shelf.style.translate=(phone()?20*data.songs.length-21-40*cur:0)+"px"}
-function fit(){shelf.style.zoom=Math.min(1.3,innerWidth/(phone()?360:data.songs.length*40+420),(stage.clientHeight||500)/440);center()}
+function fit(){shelf.style.zoom=Math.min(1.3,innerWidth/(phone()?450:data.songs.length*40+420),(stage.clientHeight||500)/440);center()}
 function listen(s){if(!s)return;stop();
  box.replaceChildren(el("h2",{textContent:s.title}),el("p",{},...(safe(s.youtube)?[link("Watch video",s.youtube)," "]:[]),...STORES.flatMap(n=>[link(n,s.links?.[n])," "])),el("button",{textContent:"Close",onclick:()=>box.close()}));box.showModal()}
 const media=p=>/^media\/[\w.-]+$/.test(p||"")?(P?.map[p]||p):"";
@@ -193,7 +193,7 @@ function preview(){
  gain.gain.cancelScheduledValues(0);gain.gain.value=0;
  audio.src=src+"#t="+Math.max(0,+s.start||0);
  audio.onplaying=()=>{audio.onplaying=null;const t=ctx.currentTime,g=gain.gain;
-  let len=Math.max(3,Math.min(120,+s.length||10));const left=audio.duration-(+s.start||0);if(left>1)len=Math.min(len,left);
+  let len=Math.max(3,Math.min(30,+s.length||10));const left=audio.duration-(+s.start||0);if(left>1)len=Math.min(len,left);
   const up=Math.min(1.5,len/3),down=Math.min(2,len/3);
   g.cancelScheduledValues(t);g.setValueAtTime(0,t);g.linearRampToValueAtTime(1,t+up);g.setValueAtTime(1,t+len-down);g.linearRampToValueAtTime(0,t+len);
   stopAt=setTimeout(preview,len*1000)};
