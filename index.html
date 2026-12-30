@@ -128,6 +128,24 @@ dialog button{color:#000}
 h1,#title,footer>div{background:#ffffffc4}
 .gtext{background:#ffffffb3}
 }
+#albums{max-width:1040px;margin:0 auto 35px;padding:0 20px;text-align:center}
+#albums h2{margin:24px 0}
+#alrow{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 34px}
+.al{width:300px;max-width:100%;aspect-ratio:10/13;position:relative;container-type:inline-size;text-align:left;cursor:pointer;user-select:none;-webkit-tap-highlight-color:transparent;border-radius:6cqw}
+.al>div{position:absolute}
+.al-tray{left:5%;right:5%;top:54%;bottom:0;border-radius:7cqw;background:color-mix(in srgb,var(--c) 28%,#ffffffa0);border:1px solid #fff;box-shadow:inset 0 0 0 5px #ffffff59,0 12px 26px #0003}
+.al-cd{width:83%;aspect-ratio:1;left:8.5%;top:33%;border-radius:50%;box-shadow:0 6px 16px #0005;background:conic-gradient(#eadfe8,#aef0ea 45deg,#fff 90deg,#f5b8e4 135deg,#e9dce8 180deg,var(--c) 180deg);transition:top .6s cubic-bezier(.2,.9,.3,1.15),rotate .6s cubic-bezier(.2,.9,.3,1.15)}
+.al-cd::after{content:"";position:absolute;inset:37.5%;border-radius:50%;background:radial-gradient(closest-side,#222 0 25%,#eee 29% 48%,#222 52%)}
+.al-cd span{position:absolute;left:0;right:0;top:79%;text-align:center;color:#fff;font:400 5cqw Anton,Impact,sans-serif;white-space:nowrap;overflow:hidden}
+.al-case{inset:0 0 auto;height:77%;transition:translate .5s}
+.al-sleeve{position:absolute;inset:0;background:center/cover;border-radius:6cqw;clip-path:polygon(0 0,100% 0,100% 100%,79% 100%,69% 80%,33% 80%,21% 100%,0 100%)}
+.al-sleeve::after{content:"";position:absolute;inset:0;border-radius:6cqw;background:linear-gradient(125deg,#ffffff73,#0000 35% 70%,#ffffff33);box-shadow:inset 0 0 0 6px #ffffff33,inset 0 0 0 1px #ffffffb3}
+.al-case h3{position:absolute;left:17%;right:25%;top:6cqw;max-height:2.4em;overflow:hidden;color:#fff;font:400 10.5cqw/1.2 Anton,Impact,sans-serif;text-shadow:0 2px 8px #0007}
+.al-case b{position:absolute;left:4.5cqw;top:7cqw;max-height:66cqw;overflow:hidden;white-space:nowrap;writing-mode:vertical-rl;color:#ffffffd9;font:700 4.6cqw "Times New Roman",serif;letter-spacing:.14em;text-transform:uppercase;text-shadow:0 1px 4px #0006}
+.al-case em{position:absolute;right:6cqw;top:8cqw;font:700 4cqw "Times New Roman",serif;text-transform:uppercase;background:#ffffffd9;color:#111;border-radius:99px;padding:1cqw 4cqw}
+.al-stk{left:69%;top:76%;width:22%;aspect-ratio:1;background:center/cover;border:5px solid #fff;rotate:-3deg;box-shadow:0 4px 10px #0004}
+.al.open .al-case{translate:0 -8px}
+.al.open .al-cd{top:39.5%;rotate:45deg}
 </style>
 </head>
 <body>
@@ -135,13 +153,14 @@ h1,#title,footer>div{background:#ffffffc4}
 <header><h1></h1><span><button id="sound" aria-pressed="false">Previews off</button></span></header>
 <main id="stage" aria-label="Songs. Point or swipe to browse, tap the open sleeve to listen."><div id="shelf"></div><p id="title" aria-live="polite"></p></main>
 <footer style="justify-content:center"><div><button id="prev">Previous</button><button id="listen">Listen</button><a id="watch" class="btn" target="_blank" rel="noopener" hidden>Watch video</a><button id="next">Next</button></div></footer>
+<section id="albums" hidden><h2>Albums &amp; EPs</h2><div id="alrow"></div></section>
 <section id="unreleased"><h2>Unreleased</h2><ul></ul></section>
 <dialog id="box"></dialog>
 <script>
 const $=id=>document.getElementById(id), stage=$("stage"), shelf=$("shelf"), box=$("box");
 const STORES=["Spotify","Apple Music","YouTube Music","Boomplay","Audiomack"];
 const COLORS=["#e8651c","#1fa53a","#161616","#b9a77c","#1226c4","#8b8f7a","#d9708f","#5b2a86"];
-let data={name:"NATT3",youtube:"",videos:[],albums:[{title:"Album one",url:"",color:"#161616"}],
+let data={name:"NATT3",youtube:"",videos:[],albums:[{title:"Album one",type:"Album",color:"#31529f",links:{}},{title:"EP one",type:"EP",color:"#8b2d5c",links:{}},{title:"Album two",type:"Album",color:"#2b7560",links:{}}],
  songs:COLORS.map((c,i)=>({title:"Song "+(i+1),color:c,links:{}}))};
 let cur=3, slots=[];
 const P=window.PREVIEW;if(P){data=P.data;addEventListener("message",e=>{if(e.source!==parent||!e.data?.data)return;data=e.data.data;P.map=e.data.map;render()})}
@@ -230,7 +249,26 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else
 box.addEventListener("close",()=>{if(soundOn)preview()});
 /* a sleeve shows a photo OR a video: if both are stored, keep the newer upload */
 function one(s){if(s.img&&s.video){const t=p=>+(p.match(/\d{10,}/)||[0])[0];if(t(s.video)>t(s.img))s.img="";else s.video=""}}
+/* Albums & EPs */
+const ALART={"#31529f":"radial-gradient(circle at 70% 36%,#fff 0 7%,#ffffff55 9%,#0000 22%),linear-gradient(170deg,#0c2a70,#2f72d8 65%,#9fd0f5)",
+ "#8b2d5c":"radial-gradient(circle at 62% 55%,#ffd898 0 14%,#0000 14.5%),linear-gradient(175deg,#4a1650,#d94f82 62%,#f6b16a)",
+ "#2b7560":"radial-gradient(ellipse 27% 52% at 50% 93%,#0d3a2c 98%,#0000),linear-gradient(145deg,#d4f0cd,#50b48c 50%,#145a48)"};
+function albums(){
+ const list=data.albums||[];$("albums").hidden=!list.length;
+ $("alrow").replaceChildren(...list.map(a=>{
+  const c=a.color||"#31529f",art=pic(a.img)||ALART[c]||"linear-gradient(170deg,color-mix(in srgb,var(--c) 70%,#000),var(--c) 55%,color-mix(in srgb,var(--c) 40%,#fff))";
+  const part=name=>{const e=el("div",{className:name});e.style.backgroundImage=art;return e};
+  const card=tint(el("div",{className:"al",tabIndex:0},el("div",{className:"al-tray"}),el("div",{className:"al-cd"},el("span",{textContent:data.name})),
+   el("div",{className:"al-case"},part("al-sleeve"),el("b",{textContent:data.name+" · "+a.title}),el("h3",{textContent:a.title}),el("em",{textContent:a.type||"Album"})),part("al-stk")),c);
+  card.setAttribute("role","button");card.setAttribute("aria-label",a.title+", "+(a.type||"Album")+". Open, then select again to listen.");
+  const show=()=>[...$("alrow").children].forEach(x=>x.classList.toggle("open",x===card));
+  const act=()=>card.classList.contains("open")?listen({...a,links:a.links||{}}):show();
+  card.onpointerenter=e=>{if(e.pointerType==="mouse")show()};
+  card.onpointerleave=e=>{if(e.pointerType==="mouse")card.classList.remove("open")};
+  card.onclick=act;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();act()}};
+  return card}))}
 function render(){
+ albums();
  data.songs.forEach(one);
  stop();played=-1;
  background();
