@@ -1,0 +1,12 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta name="robots" content="noindex"><title>Trim</title>
+<style>html,body{margin:0;height:100%;background:#000;color:#fff;font:14px sans-serif}#p{width:100%;height:100%}</style></head><body><div id="p"></div><script>
+const v=new URLSearchParams(location.search).get("v")||"";let p,ready=false;
+const tell=m=>parent.postMessage({trim:1,v,...m},"*");
+window.onYouTubeIframeAPIReady=()=>{p=new YT.Player("p",{host:"https://www.youtube-nocookie.com",videoId:v,width:"100%",height:"100%",playerVars:{playsinline:1,rel:0},
+ events:{onReady:()=>{ready=true;setInterval(()=>tell({dur:p.getDuration()}),700)},onError:()=>tell({error:1})}})};
+addEventListener("message",e=>{if(e.source!==parent||!ready)return;const d=e.data||{};
+ if(d.play)p.loadVideoById({videoId:v,startSeconds:d.play[0],endSeconds:d.play[1]});
+ if(d.seek!==undefined&&p.getPlayerState()===1)p.loadVideoById({videoId:v,startSeconds:d.seek[0],endSeconds:d.seek[1]})});
+tell({loaded:1});
+if(/^[\w-]{11}$/.test(v))document.head.append(Object.assign(document.createElement("script"),{src:"https://www.youtube.com/iframe_api"}));
+</script></body></html>
