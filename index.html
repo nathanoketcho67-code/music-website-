@@ -91,6 +91,18 @@ dialog button{color:#000}
 #unreleased h2{font-size:22px;margin:0 0 6px}
 #unreleased li{list-style:none;padding:8px 0;border-top:1px solid #0002}
 .pick{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.slot[data-case=disc] .disc{display:none}
+[data-case=disc] .cover{background:#0b0b0c}
+[data-case=disc] .cover .wrap{left:8px;top:33px;width:214px;height:214px;border-radius:50%;overflow:hidden;background-color:var(--c);box-shadow:0 0 0 3px #fff6}
+[data-case=disc] .cover::before{content:"";position:absolute;left:84px;top:109px;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle,#000 0 24%,#222 25% 52%,#ffffffb3 54% 58%,#ffffff40 60%)}
+[data-case=disc] .cover::after{inset:5px;border:3px double #fffc;border-radius:8px;box-shadow:none;background:linear-gradient(125deg,#ffffff59,transparent 30% 70%,#ffffff26)}
+[data-case=shrink] .cover,[data-case=jewel] .cover{padding-left:38px}
+[data-case=shrink] .cover::before{content:"DVD  DVD  DVD  DVD  DVD  DVD";position:absolute;left:0;top:0;bottom:0;width:24px;padding-top:8px;background:#e8e8e8;writing-mode:vertical-rl;line-height:24px;font:400 15px/24px Anton,sans-serif;color:#000;text-shadow:none;white-space:pre;overflow:hidden}
+[data-case=shrink] .cover::after{background:linear-gradient(105deg,#ffffff73,transparent 12% 46%,#ffffff40 49%,transparent 56% 88%,#ffffff66),linear-gradient(165deg,transparent 70%,#ffffff4d 72%,transparent 77%)}
+[data-case=jewel] .cover{border-radius:3px}
+[data-case=jewel] .cover::before{content:"";position:absolute;left:0;top:0;bottom:0;width:22px;background:repeating-linear-gradient(#fff3 0 2px,#0000 2px 5px) #111}
+[data-case=disc] .cover em{position:absolute;bottom:46px}
+[data-case=jewel] .cover::after{border:5px solid #ffffff4d;box-shadow:inset 0 0 0 1px #fff,0 0 0 1px #fff9;background:linear-gradient(120deg,#ffffff66,transparent 35%)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .cover,.spine{isolation:isolate}
 .spine{overflow:hidden}
@@ -104,6 +116,13 @@ dialog button{color:#000}
 .gtext{position:absolute;z-index:1;translate:-50% -50%;width:max-content;max-width:92%;text-align:center;white-space:pre-wrap;font-family:Anton,Impact,sans-serif;line-height:1.2;color:#000;padding:.2em .7em;border-radius:99px;background:linear-gradient(135deg,#ffffffb3,#ffffff40 45%,#ffffff73);border:1px solid #ffffffd9;box-shadow:inset 0 1px 1px #fff,0 10px 30px #0000001f;-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%)}
 .cover em{align-self:center;font:600 14px "Instrument Sans",system-ui,sans-serif;font-style:normal;color:#000;text-shadow:none;padding:9px 18px;border-radius:99px;background:#ffffffb3;border:1px solid #fff;box-shadow:0 6px 18px #0003;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);opacity:0;transition:opacity .3s}
 .on .cover em{opacity:1}
+@media (pointer:coarse),(max-width:599px){
+*,*::before,*::after{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.orb{filter:none;background:radial-gradient(closest-side,var(--glow,#b9a77c),#0000);transition:none}
+.disc::after{mix-blend-mode:normal;opacity:.6}
+h1,#title,footer>div{background:#ffffffc4}
+.gtext{background:#ffffffb3}
+}
 </style>
 </head>
 <body>
@@ -125,7 +144,10 @@ const safe=u=>/^https:\/\//i.test(u||"");
 const link=(text,u)=>safe(u)?el("a",{className:"btn",href:u,target:"_blank",rel:"noopener",textContent:text}):el("button",{textContent:text+" (no link yet)",disabled:true});
 const tint=(e,c)=>(e.style.setProperty("--c",c),e);
 let bounced=0;
-function bounce(d){if(Date.now()-bounced<500)return;bounced=Date.now();shelf.animate([{transform:"translateX(0)"},{transform:"translateX("+d*26+"px)"},{transform:"translateX("+-d*7+"px)"},{transform:"translateX(0)"}],{duration:420,easing:"ease-out"})}
+const pose=o=>`translateX(${o}px) rotateY(${o/10}deg)`;
+function spring(o){shelf.style.transform="";shelf.animate([1,-.45,.22,-.1,.04,0].map(k=>({transform:pose(o*k),easing:"ease-in-out"})),{duration:850})}
+function bounce(d){if(Date.now()-bounced<500)return;bounced=Date.now();spring(d*80)}
+let pulled=0;
 function select(i){const n=data.songs.length;if(!n){$("title").textContent="No songs yet";return}
  if(i<0||i>=n)bounce(i<0?1:-1);cur=Math.max(0,Math.min(n-1,i));slots.forEach((s,k)=>s.classList.toggle("on",k===cur));$("title").textContent=data.songs[cur].title;
  document.documentElement.style.setProperty("--glow",data.songs[cur].color);center();
@@ -149,7 +171,10 @@ function drawBg(root,d,url){
    n.onloadedmetadata=()=>{n.currentTime=from()};
    n.ontimeupdate=()=>{const l=+root._d.bgLength||0;if(l>0&&!n.paused&&n.currentTime>=from()+l)again()};
    n.onended=again}
-  n.src=src;root.prepend(n);if(vid)n.play().catch(()=>{})}
+  root.prepend(n);
+  if(!vid)n.src=src;else{const v=n,c=navigator.connection,poster=url(d.bgPoster),slow=c&&(c.saveData||/2g/.test(c.effectiveType));if(poster)v.poster=poster;
+   const go=u=>{v.src=u;v.play().catch(()=>{})};
+   if(!(slow&&poster))fetch(src).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>go(URL.createObjectURL(b))).catch(()=>go(src))}}
  if(n){const x=d.bgX??50,y=d.bgY??50;n.style.objectPosition=x+"% "+y+"%";n.style.transformOrigin=x+"% "+y+"%";n.style.transform="scale("+(d.bgZoom||1)+")"}
  root.style.setProperty("--wash",src?(d.bgWash??35)/100:0);
  root.querySelectorAll(":scope>.gtext").forEach(e=>e.remove());
@@ -189,7 +214,7 @@ function render(){
  slots=data.songs.map((s,i)=>{const d=tint(el("div",{className:"slot"},el("div",{className:"rec"},el("div",{className:"disc"},el("i"),el("b")),
    el("div",{className:"cover"},el("span",{textContent:s.title}),el("em",{textContent:"Tap to listen"}),el("small",{textContent:data.name})),
    el("div",{className:"spine"},el("span",{textContent:s.title})))),s.color);
-   if(pic(s.img))d.querySelector(".disc i").style.backgroundImage=pic(s.img);if(pic(s.img)||media(s.video))d.querySelectorAll(".cover,.spine").forEach(f=>{const w=el("div",{className:"wrap"});if(pic(s.img))w.style.backgroundImage=pic(s.img);if(media(s.video))w.append(el("video",{src:media(s.video),muted:true,loop:true,playsInline:true,preload:"metadata"}));f.prepend(w)});d.dataset.i=i;return d});
+   if(pic(s.img))d.querySelector(".disc i").style.backgroundImage=pic(s.img);d.dataset.case=s.case||"";if(pic(s.img)||media(s.video)||s.case==="disc")d.querySelectorAll(".cover,.spine").forEach(f=>{const w=el("div",{className:"wrap"});if(pic(s.img))w.style.backgroundImage=pic(s.img);if(media(s.video))w.append(el("video",{src:media(s.video)+"#t=0.1",muted:true,loop:true,playsInline:true,preload:"metadata"}));f.prepend(w)});d.dataset.i=i;return d});
  shelf.replaceChildren(...slots); fit(); select(Math.min(cur,slots.length-1));
 }
 addEventListener("resize",fit);
@@ -198,7 +223,11 @@ let sx=0,px=0,hit=null;
 stage.onpointerdown=e=>{sx=px=e.clientX;hit=e.target.closest(".slot")};
 stage.onpointermove=e=>{if(box.open)return;
  if(e.pointerType==="mouse"){if(!phone())select(at(e.clientX))}
- else if(Math.abs(e.clientX-px)>45){select(cur+(e.clientX<px?1:-1));px=e.clientX}};
+ else{const dx=e.clientX-px;
+  if(hit!==undefined&&((cur===0&&dx>0)||(cur===data.songs.length-1&&dx<0))){pulled=Math.sign(dx)*170*(1-1/(Math.abs(dx)/170+1));shelf.style.transform=pose(pulled)}
+  else{if(pulled){pulled=0;shelf.style.transform=""}if(Math.abs(dx)>45){select(cur+(dx<0?1:-1));px=e.clientX}}}};
+const release=()=>{if(pulled){spring(pulled);pulled=0}};
+stage.addEventListener("pointerup",release);stage.addEventListener("pointercancel",release);
 stage.onpointerup=e=>{if(!hit||Math.abs(e.clientX-sx)>8)return;const i=+hit.dataset.i;
  if(e.pointerType==="mouse"||i===cur)listen(data.songs[cur]);else select(i)};
 $("prev").onclick=()=>select(cur-1);$("next").onclick=()=>select(cur+1);
