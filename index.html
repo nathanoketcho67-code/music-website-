@@ -282,7 +282,8 @@ function albums(){
 /* Videos: YouTube links in a glass casing */
 const TV={glare:15,width:720,round:28,frame:12,tint:"#ffffff",shape:"16:9",auto:true};
 const ytid=u=>((u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/)||[])[1];
-let tvAt=0,tvSeen=false,tvWatch;
+let tvAt=0,tvSeen=false,tvWatch,ytWait;
+const ytApi=()=>ytWait||(ytWait=new Promise(ok=>{window.onYouTubeIframeAPIReady=ok;document.head.append(el("script",{src:"https://www.youtube.com/iframe_api"}))}));
 function videos(){
  const list=(data.videos||[]).filter(v=>v&&ytid(v.url)),t={...TV,...data.tv};$("videos").hidden=!list.length;tvWatch?.disconnect();tvSeen=false;
  if(!list.length){$("tvbox").replaceChildren();$("tvpick").replaceChildren();return}
@@ -292,11 +293,15 @@ function videos(){
  tv.style.maxWidth=Math.min(+t.width||720,ratio<1?380:ratio===1?560:1000)+"px";
  [["--frame",t.frame+"px"],["--rad",t.round+"px"],["--tint",t.tint],["--glare",t.glare/100]].forEach(([k,v])=>tv.style.setProperty(k,v));
  const show=()=>{const v=list[tvAt],id=ytid(v.url),glare=el("div",{className:"tv-glare"});
+  const a=Math.floor(+v.start||0),b=Math.floor(+v.end||0),end=b>a?b:0,part=a>0||end>0;
   /* YouTube will not play inside the app's preview, so show the picture there */
   const view=P||location.protocol==="file:"?el("img",{src:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg",alt:v.title||"Music video"}):
    el("iframe",{title:v.title||"Music video",allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowFullscreen:true,referrerPolicy:"strict-origin-when-cross-origin",
-    src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1&rel=0&enablejsapi=1&loop=1&playlist="+id+(t.auto?"&autoplay=1&mute=1":"")});
-  screen.replaceChildren(view,glare);[...$("tvpick").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===tvAt))};
+    src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1&rel=0&enablejsapi=1"+(part?"&start="+a+(end?"&end="+end:""):"&loop=1&playlist="+id)+(t.auto?"&autoplay=1&mute=1":"")});
+  screen.replaceChildren(view,glare);
+  /* a chosen part repeats from its own start, not from the beginning of the video */
+  if(part&&view.tagName==="IFRAME")ytApi().then(()=>{if(view.isConnected)new YT.Player(view,{events:{onStateChange:e=>{if(e.data===0)e.target.loadVideoById({videoId:id,startSeconds:a,...(end?{endSeconds:end}:{})})}}})});
+ [...$("tvpick").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===tvAt))};
  $("tvbox").replaceChildren(tv);
  $("tvpick").replaceChildren(...(list.length>1?list.map((v,i)=>el("button",{textContent:v.title||"Video "+(i+1),onclick:()=>{tvAt=i;tvSeen=true;show()}})):[]));
  /* load only once it is on screen; pause when scrolled away */
