@@ -275,6 +275,8 @@ html[data-design=y2k] #pages{background:var(--yw,#fff);border:3px solid #0a0a14;
 #vload canvas{position:absolute;inset:0;width:100%;height:100%}#vload b{text-shadow:0 2px 14px #000}
 @media (max-width:599px){footer>div{flex-wrap:nowrap;max-width:96vw}footer>div>*{padding-left:12px!important;padding-right:12px!important;white-space:nowrap;font-size:13px}}
 .swipe .slot::before{opacity:var(--sh,1);transition:opacity .2s!important}
+.back,.edge,.lid,.base{background:var(--art,linear-gradient(var(--c),var(--c))) center/cover var(--c)}
+.swipe .slot::before{transition:none!important;box-shadow:6px 10px 16px 2px #0008}
 </style>
 </head>
 <body>
@@ -317,7 +319,7 @@ const phone=()=>innerWidth<600;
 let pos=null,anim=0,drag=null;
 function pose3d(){slots.forEach((s,k)=>{const d=k-pos,a=Math.abs(d),f=Math.max(0,1-a),far=d>0?235:150;
  s.style.transform=`translateX(${Math.sign(d)*(a<1?a*far:far+(a-1)*42)}px)`;s.style.visibility=a>5?"hidden":"";
- s.style.zIndex=100-Math.round(a*10);s.classList.toggle("far",a>2.5);s.style.setProperty("--sh",f<.03||f>.97?1:0);
+ s.style.zIndex=100-Math.round(a*10);s.classList.toggle("far",a>2.5);s.style.setProperty("--sh",Math.abs(f-.5)*2);
  const q=Math.max(0,(f-.2)/.8),turn=q*q*(3-2*q),out2=Math.sin(Math.PI*f),rec=s.querySelector(".rec");
  rec.style.transform=`translate3d(0,${-14*out2}px,${-115+96*f+70*out2}px) rotateY(${90-90*turn}deg)`;
  rec.style.scale=`${1+.05*f} calc(var(--h,1) * ${1-f} + ${1.05*f})`;rec.style.rotate=`calc(var(--lean,0deg) * ${1-f})`;
@@ -427,12 +429,18 @@ function videos(){
   card.onpointermove=e=>{if(card.classList.contains("playing"))return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
    card.style.animation="none";card.style.transform=`rotateX(${(y-.5)*18}deg) rotateY(${(.5-x)*18}deg)`;card.style.setProperty("--x",x*100+"%");card.style.setProperty("--y",y*100+"%")};
   card.onpointerleave=card.onpointercancel=()=>{card.style.transform=card.style.animation=""};
-  const play=()=>{if(card.classList.contains("playing")||P||location.protocol==="file:")return;
-   if(soundOn)$("sound").click();if($("tvbox").querySelector(".playing"))videos();
-   const c=$("tvbox").children[i],f=el("iframe",{title:name,allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowFullscreen:true,referrerPolicy:"strict-origin-when-cross-origin",src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1&rel=0&autoplay=1&enablejsapi=1"+(part?"&start="+a+(end?"&end="+end:""):"")});
+  const face=[...card.childNodes];card.stop=()=>{if(!card.classList.contains("playing"))return;card.classList.remove("playing");card.style.aspectRatio="";card.replaceChildren(...face)};
+  const play=quiet=>{if(card.classList.contains("playing")||P||location.protocol==="file:")return;
+   if(!quiet&&soundOn)$("sound").click();[...$("tvbox").children].forEach(x=>x.stop?.());
+   const c=card,f=el("iframe",{title:name,allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowFullscreen:true,referrerPolicy:"strict-origin-when-cross-origin",src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1&rel=0&autoplay=1&enablejsapi=1"+(quiet?"&mute=1":"")+(part?"&start="+a+(end?"&end="+end:""):"&loop=1&playlist="+id)});
    c.classList.add("playing");c.style.transform="";c.style.aspectRatio=w/h||16/9;c.replaceChildren(f);
    if(part)ytApi().then(()=>{if(f.isConnected)new YT.Player(f,{events:{onStateChange:e=>{if(e.data===0)e.target.loadVideoById({videoId:id,startSeconds:a,...(end?{endSeconds:end}:{})})}}})})};
-  card.onclick=play;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();play()}};return card}))}
+  card.quiet=()=>play(true);card.onclick=()=>play();card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();play()}};return card}));watchCards()}
+let seen=new Map(),cardWatch;
+function watchCards(){cardWatch?.disconnect();seen=new Map();if((data.tv||{}).auto===false||document.documentElement.classList.contains("calm"))return;
+ cardWatch=new IntersectionObserver(es=>{es.forEach(e=>seen.set(e.target,e.intersectionRatio));
+  const best=[...seen].sort((a,b)=>b[1]-a[1])[0];if(best&&best[1]>=.6)best[0].quiet();else seen.forEach((r,c)=>{if(!r)c.stop()})},{threshold:[0,.6,1]});
+ [...$("tvbox").children].forEach(c=>cardWatch.observe(c))}
 function arc(done){
  if(document.documentElement.classList.contains("calm")||matchMedia("(prefers-reduced-motion: reduce)").matches)return done();
  /* one canvas instead of dozens of 3D layers, so phones can draw it without dropping tiles */
@@ -488,7 +496,7 @@ function render(){
    if(pic(s.img))d.querySelector(".disc i").style.backgroundImage=pic(s.img);d.dataset.case=s.case||"";if(pic(s.img))d.style.setProperty("--art",pic(s.img));d.querySelector(".rec").append(...["back","edge","lid","base"].map(n=>el("div",{className:n})));if(pic(s.img)||media(s.video)||s.case==="disc")d.querySelectorAll(".cover,.spine").forEach(f=>{const w=el("div",{className:"wrap"});if(pic(s.img))w.style.backgroundImage=pic(s.img);if(media(s.video))w.append(el("video",{src:media(s.video)+"#t=0.1",muted:true,loop:true,playsInline:true,preload:"metadata"}));f.prepend(w)});d.dataset.i=i;return d});
  shelf.replaceChildren(...slots); cancelAnimationFrame(anim);pos=null;drag=null; fit(); select(Math.min(cur,slots.length-1));
 }
-addEventListener("resize",fit);
+let lastW=innerWidth;addEventListener("resize",()=>{if(phone()&&innerWidth===lastW)return;lastW=innerWidth;fit()});
 const at=x=>Math.max(0,Math.min(data.songs.length-1,Math.floor((x/innerWidth-.15)/.7*data.songs.length)));
 let sx=0,px=0,hit=null,mx=-99,my=-99;
 stage.onpointerdown=e=>{sx=px=e.clientX;hit=e.target.closest(".slot")};
@@ -554,8 +562,8 @@ function boot(){
 const c=document.getElementById('fxc'),g=c.getContext('2d');let P2=[],key='';
 const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
 function draw(){
- const f=data.fx||{},type=f.type||'none',W=c.width=innerWidth,H=c.height=innerHeight,n=+f.amount||40,v=(+f.speed||3)*(still||document.documentElement.classList.contains('calm')?0:1);
- const k=type+n;if(k!==key){key=k;P2=Array.from({length:n},()=>[Math.random(),Math.random(),.4+Math.random()])}
+ const f=data.fx||{},type=f.type||'none',W=innerWidth,H=innerHeight,n=+f.amount||40,v=(+f.speed||3)*(still||document.documentElement.classList.contains('calm')?0:1);
+ if(c.width!==W||c.height!==H){c.width=W;c.height=H}else g.clearRect(0,0,W,H);const k=type+n;if(k!==key){key=k;P2=Array.from({length:n},()=>[Math.random(),Math.random(),.4+Math.random()])}
  g.fillStyle=g.strokeStyle=f.color||'#ff3fa4';g.lineWidth=2;const T=performance.now()/1000;
  if(type==='grid'){const h=H*.55;for(let i=0;i<14;i++){const y=h+(H-h)*(((i+T*v/6)%14)/14)**2;g.fillRect(0,y,W,1.5)}for(let i=-12;i<=12;i++){g.beginPath();g.moveTo(W/2+i*8,h);g.lineTo(W/2+i*W/8,H);g.stroke()}}
  else if(type!=='none')for(const [a,b,z] of P2){const up=type==='bubbles'||type==='notes',y=((b+(up?-1:1)*T*v*z/(type==='rain'?8:40))%1+1)%1*H,x=a*W+(up?Math.sin(T+b*9)*14:0),r=z*7;
