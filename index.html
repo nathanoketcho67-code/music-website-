@@ -226,11 +226,42 @@ html:not([data-design=y2k]) #listen,html:not([data-design=y2k]) #publish{backgro
 /* phone: each sleeve is drawn on its own, so neighbours never slice through it */
 #shelf.swipe,.swipe .slot{transform-style:flat}.swipe .slot{perspective:1400px}.swipe .disc{z-index:0}.swipe .rec{z-index:1}
 .al-cd{animation:spin 6s linear infinite}
+
+/* sleeves stand like books: uneven heights, a slight lean, and the chosen one is drawn out and turned */
+.rec{transform-origin:50% 100%;scale:1 var(--h,1);rotate:var(--lean,0deg);transition:transform .7s cubic-bezier(.33,0,.2,1),scale .6s,rotate .6s}
+.slot:nth-child(4n+1){--h:.93;--lean:-1.2deg}.slot:nth-child(4n+2){--h:1;--lean:0deg}.slot:nth-child(4n+3){--h:.96;--lean:1.4deg}.slot:nth-child(4n){--h:1.03}
+.slot.on{--h:1.05;--lean:0deg}.on .rec{animation:pull .75s cubic-bezier(.33,0,.2,1)}
+@keyframes pull{0%{transform:translateZ(-115px) rotateY(90deg)}40%{transform:translate3d(0,-14px,40px) rotateY(72deg)}100%{transform:translateZ(-19px)}}
+.swipe .rec{animation:none;transition:none}
+.slot::after{content:"";position:absolute;left:-4px;right:-4px;bottom:-14px;height:18px;border-radius:50%;background:radial-gradient(closest-side,#0006,#0000);pointer-events:none}
+.slot.on::after{left:30px;right:30px}
+#pages{display:flex;gap:4px;width:max-content;margin:8px auto 0;padding:4px;border-radius:99px;background:#ffffff8c;border:1px solid #fff;box-shadow:0 8px 20px #0002;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+#pages button{min-height:32px;padding:4px 18px;font-size:13px}#pages button[aria-pressed=true]{background:#000;color:#fff}
+body:not(.vpage) #videos{display:none!important}
+body.vpage :is(#outnow,#stage,footer,#albums,#unreleased){display:none!important}
+#tvbox{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,300px));justify-content:center;gap:28px;padding:10px 24px 30px;perspective:900px}
+.vc{position:relative;aspect-ratio:4/5;border-radius:var(--rad,22px);overflow:hidden;cursor:pointer;background:linear-gradient(160deg,#ffb23f,#2b4bff);color:#fff;text-align:left;box-shadow:0 22px 40px #0005;animation:sway 7s ease-in-out var(--d) infinite;transition:transform .15s;touch-action:pan-y}
+.vc img,.vc iframe{position:absolute;inset:0;width:100%;height:100%;border:0;object-fit:cover}
+.vc i{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--x,30%) var(--y,20%),rgb(255 255 255/var(--g,.25)),#0000 55%),linear-gradient(#0000 50%,#000c)}
+.vc h3{position:absolute;z-index:1;left:18px;right:18px;bottom:16px;margin:0;font-size:22px;line-height:1.15;text-shadow:0 2px 8px #000a}
+.vc em{position:absolute;z-index:1;right:14px;top:14px;font:600 12px system-ui;border:1px solid #fff;border-radius:99px;padding:6px 12px;background:#0006}
+.vc.playing{animation:none;grid-column:1/-1;width:min(94vw,720px);justify-self:center;background:#000}
+@keyframes sway{0%,100%{transform:rotateX(4deg) rotateY(-7deg)}50%{transform:rotateX(-4deg) rotateY(7deg)}}
+#vload{position:fixed;inset:0;z-index:200;background:#030305;overflow:hidden;color:#fff}
+#vload .tilt{position:absolute;left:50%;top:50%;--r:min(62vw,420px);translate:0 var(--r);transform:perspective(900px) rotateX(24deg) rotateZ(-14deg)}
+#vload .wheel{position:relative}
+#vload span{position:absolute;width:110px;height:150px;left:-55px;top:-75px;border-radius:12px;border:2px solid #fff9;box-shadow:0 0 18px #9cc8ff66}
+#vload b{position:absolute;left:0;right:0;bottom:12%;text-align:center;font:400 34px Anton,sans-serif;letter-spacing:.08em}
+@media (prefers-color-scheme:dark){#pages{background:#ffffff1f;border-color:#ffffff45}#pages button[aria-pressed=true]{background:#f2f2f5!important;color:#000!important}}
+html[data-design=y2k] #pages{background:var(--yw,#fff);border:3px solid #0a0a14;border-radius:0;box-shadow:4px 4px 0 #0a0a14}
+@media (max-width:599px){#stage{height:max(350px,calc(100svh - 246px))!important}#pages{margin-bottom:8px}}
+#vload span{width:150px;height:205px;left:-75px;top:-102px}
 </style>
 </head>
 <body>
 <div id="bg"></div><div class="orb a"></div><div class="orb b"></div>
 <header><h1></h1><span><button id="fx" type="button">Effects on</button> <button id="sound" aria-pressed="false">Previews off</button></span></header>
+<nav id="pages" aria-label="Pages"><button type="button" aria-pressed="true">Music</button><button type="button" aria-pressed="false">Videos</button></nav>
 <div id="outnow" hidden><span></span><button type="button">Listen now</button></div>
 <main id="stage" aria-label="Songs. Point or swipe to browse, tap the open sleeve to listen."><div id="shelf"></div><p id="title" aria-live="polite"></p></main>
 <footer style="justify-content:center"><div><button id="prev">Previous</button><button id="listen">Listen</button><a id="watch" class="btn" target="_blank" rel="noopener" hidden>Watch video</a><button id="next">Next</button></div></footer>
@@ -268,10 +299,12 @@ let pos=null,anim=0,drag=null;
 function pose3d(){slots.forEach((s,k)=>{const d=k-pos,a=Math.abs(d),f=Math.max(0,1-a),far=d>0?235:150;
  s.style.transform=`translateX(${Math.sign(d)*(a<1?a*far:far+(a-1)*42)}px)`;s.style.visibility=a>7?"hidden":"";
  s.style.zIndex=100-Math.round(a*10);
- s.querySelector(".rec").style.transform=`translateZ(${-115+96*f}px) rotateY(${90-90*f}deg)`;
+ const q=Math.max(0,(f-.2)/.8),turn=q*q*(3-2*q),out2=Math.sin(Math.PI*f),rec=s.querySelector(".rec");
+ rec.style.transform=`translate3d(0,${-14*out2}px,${-115+96*f+70*out2}px) rotateY(${90-90*turn}deg)`;
+ rec.style.scale=`${1+.05*f} calc(var(--h,1) * ${1-f} + ${1.05*f})`;rec.style.rotate=`calc(var(--lean,0deg) * ${1-f})`;
  const c=s.querySelector(".disc"),out=Math.max(0,(f-.55)/.45);c.style.opacity=out;c.style.translate=48*out+"% 0"})}
 function glide(to){cancelAnimationFrame(anim);if(pos===null){pos=to;return pose3d()}
- const from=pos,t0=performance.now(),ms=Math.min(520,260+Math.abs(to-from)*90);
+ const from=pos,t0=performance.now(),ms=Math.min(850,520+Math.abs(to-from)*110);
  const step=now=>{const t=Math.min(1,(now-t0)/ms);pos=from+(to-from)*(1-Math.pow(1-t,3));pose3d();if(t<1)anim=requestAnimationFrame(step)};anim=requestAnimationFrame(step)}
 function swipe(e){
  if(!drag){if(Math.abs(e.clientX-sx)<6)return;cancelAnimationFrame(anim);drag={x:e.clientX,p:pos,v:0,lx:e.clientX,t:e.timeStamp};stage.setPointerCapture(e.pointerId)}
@@ -283,7 +316,7 @@ function swipe(e){
 function settle(e){if(!drag)return;const n=data.songs.length-1,fling=e.timeStamp-drag.t<90?Math.max(-2,Math.min(2,drag.v*170)):0;
  const to=Math.max(0,Math.min(n,Math.round(pos+fling)));drag=null;select(to)}
 function center(){shelf.style.translate="0px";if(phone()&&slots.length)glide(cur)}
-function fit(){const sw=phone();if(shelf.classList.contains("swipe")&&!sw)slots.forEach(s=>(s.style.zIndex="",[s,s.querySelector(".rec"),s.querySelector(".disc")].forEach(x=>{x.style.transform=x.style.opacity=x.style.translate=x.style.visibility=""})));shelf.classList.toggle("swipe",sw);shelf.style.zoom=Math.min(1.3,innerWidth/(phone()?450:data.songs.length*40+420),(stage.clientHeight||500)/440);center()}
+function fit(){const sw=phone();if(shelf.classList.contains("swipe")&&!sw)slots.forEach(s=>(s.style.zIndex="",[s,s.querySelector(".rec"),s.querySelector(".disc")].forEach(x=>{x.style.scale=x.style.rotate=x.style.transform=x.style.opacity=x.style.translate=x.style.visibility=""})));shelf.classList.toggle("swipe",sw);shelf.style.zoom=Math.min(1.3,innerWidth/(phone()?450:data.songs.length*40+420),(stage.clientHeight||500)/440);center()}
 function listen(s){if(!s)return;stop();
  box.replaceChildren(el("h2",{textContent:s.title}),el("p",{},...(safe(s.youtube)?[link("Watch video",s.youtube)," "]:[]),...STORES.flatMap(n=>[link(n,s.links?.[n])," "])),el("button",{textContent:"Close",onclick:()=>box.close()}));box.showModal()}
 const media=p=>/^media\/[\w.-]+$/.test(p||"")?(P?.map[p]||p):"";
@@ -363,29 +396,35 @@ const TV={glare:15,width:720,round:28,frame:12,tint:"#ffffff",shape:"16:9",auto:
 const ytid=u=>((u||"").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^#]*&)?v=|shorts\/|embed\/|live\/))([\w-]{11})/)||[])[1];
 let tvAt=0,tvSeen=false,tvWatch,ytWait;
 const ytApi=()=>ytWait||(ytWait=new Promise(ok=>{window.onYouTubeIframeAPIReady=ok;document.head.append(el("script",{src:"https://www.youtube.com/iframe_api"}))}));
+/* v1.27: Videos page, card-arc loading screen, tilt cards */
 function videos(){
- const list=(data.videos||[]).filter(v=>v&&ytid(v.url)),t={...TV,...data.tv};$("videos").hidden=!list.length;tvWatch?.disconnect();tvSeen=false;
- if(!list.length){$("tvbox").replaceChildren();$("tvpick").replaceChildren();return}
- tvAt=Math.min(tvAt,list.length-1);
- const [w,h]=String(t.shape).split(":").map(Number),ratio=w/h||16/9;
- const screen=el("div",{className:"tv-screen"}),tv=el("div",{className:"tv"},screen);screen.style.aspectRatio=ratio;
- tv.style.maxWidth=Math.min(+t.width||720,ratio<1?380:ratio===1?560:1000)+"px";
- [["--frame",t.frame+"px"],["--rad",t.round+"px"],["--tint",t.tint],["--glare",t.glare/100]].forEach(([k,v])=>tv.style.setProperty(k,v));
- const show=()=>{const v=list[tvAt],id=ytid(v.url),glare=el("div",{className:"tv-glare"});
-  const a=Math.floor(+v.start||0),b=Math.floor(+v.end||0),end=b>a?b:0,part=a>0||end>0;
-  /* YouTube will not play inside the app's preview, so show the picture there */
-  const view=P||location.protocol==="file:"?el("img",{src:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg",alt:v.title||"Music video"}):
-   el("iframe",{title:v.title||"Music video",allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowFullscreen:true,referrerPolicy:"strict-origin-when-cross-origin",
-    src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1&rel=0&enablejsapi=1"+(part?"&start="+a+(end?"&end="+end:""):"&loop=1&playlist="+id)+(t.auto?"&autoplay=1&mute=1":"")});
-  screen.replaceChildren(view,glare);
-  /* a chosen part repeats from its own start, not from the beginning of the video */
-  if(part&&view.tagName==="IFRAME")ytApi().then(()=>{if(view.isConnected)new YT.Player(view,{events:{onStateChange:e=>{if(e.data===0)e.target.loadVideoById({videoId:id,startSeconds:a,...(end?{endSeconds:end}:{})})}}})});
- [...$("tvpick").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===tvAt))};
- $("tvbox").replaceChildren(tv);
- $("tvpick").replaceChildren(...(list.length>1?list.map((v,i)=>el("button",{textContent:v.title||"Video "+(i+1),onclick:()=>{tvAt=i;tvSeen=true;show()}})):[]));
- /* load only once it is on screen; pause when scrolled away */
- const say=f=>screen.querySelector("iframe")?.contentWindow?.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*");
- tvWatch=new IntersectionObserver(([x])=>{if(x.isIntersecting){if(!tvSeen){tvSeen=true;show()}else if(t.auto)say("playVideo")}else say("pauseVideo")},{threshold:.3});tvWatch.observe(tv)}
+ const list=(data.videos||[]).filter(v=>v&&ytid(v.url)),t={...TV,...data.tv},[w,h]=String(t.shape).split(":").map(Number);
+ $("videos").hidden=false;$("tvpick").replaceChildren();
+ if(!list.length){$("tvbox").replaceChildren(el("p",{textContent:"No videos yet"}));return}
+ $("tvbox").replaceChildren(...list.map((v,i)=>{
+  const id=ytid(v.url),name=v.title||"Video "+(i+1),a=Math.floor(+v.start||0),b=Math.floor(+v.end||0),end=b>a?b:0,part=a>0||end>0;
+  const card=el("div",{className:"vc",tabIndex:0},el("img",{src:"https://i.ytimg.com/vi/"+id+"/hqdefault.jpg",alt:"",loading:"lazy"}),el("em",{textContent:"▶ Play"}),el("h3",{textContent:name}),el("i"));
+  card.setAttribute("role","button");card.setAttribute("aria-label","Play "+name);card.style.setProperty("--rad",t.round+"px");card.style.setProperty("--d",-i*1.3+"s");card.style.setProperty("--g",t.glare/100);
+  card.onpointermove=e=>{if(card.classList.contains("playing"))return;const r=card.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;
+   card.style.animation="none";card.style.transform=`rotateX(${(y-.5)*18}deg) rotateY(${(.5-x)*18}deg)`;card.style.setProperty("--x",x*100+"%");card.style.setProperty("--y",y*100+"%")};
+  card.onpointerleave=card.onpointercancel=()=>{card.style.transform=card.style.animation=""};
+  const play=()=>{if(card.classList.contains("playing")||P||location.protocol==="file:")return;
+   if(soundOn)$("sound").click();if($("tvbox").querySelector(".playing"))videos();
+   const c=$("tvbox").children[i],f=el("iframe",{title:name,allow:"autoplay; encrypted-media; picture-in-picture; fullscreen",allowFullscreen:true,referrerPolicy:"strict-origin-when-cross-origin",src:"https://www.youtube-nocookie.com/embed/"+id+"?playsinline=1&rel=0&autoplay=1&enablejsapi=1"+(part?"&start="+a+(end?"&end="+end:""):"")});
+   c.classList.add("playing");c.style.transform="";c.style.aspectRatio=w/h||16/9;c.replaceChildren(f);
+   if(part)ytApi().then(()=>{if(f.isConnected)new YT.Player(f,{events:{onStateChange:e=>{if(e.data===0)e.target.loadVideoById({videoId:id,startSeconds:a,...(end?{endSeconds:end}:{})})}}})})};
+  card.onclick=play;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();play()}};return card}))}
+function arc(done){
+ if(document.documentElement.classList.contains("calm")||matchMedia("(prefers-reduced-motion: reduce)").matches)return done();
+ const ids=(data.videos||[]).map(v=>ytid(v?.url)).filter(Boolean),cols=["#f5b8e4","#aef0ea","#9db4ff","#ffd9a8","#e9e4f5"];
+ const wheel=el("div",{className:"wheel"}),box=el("div",{id:"vload"},el("div",{className:"tilt"},wheel),el("b",{textContent:"Videos"}));
+ for(let n=0;n<40;n++){const c=el("span");c.style.background=(ids.length?`url("https://i.ytimg.com/vi/${ids[n%ids.length]}/hqdefault.jpg") center/cover,`:"")+`linear-gradient(160deg,${cols[n%5]},${cols[(n+2)%5]})`;c.style.transform=`rotate(${n*9}deg) translateY(calc(var(--r) * -1)) perspective(520px) rotateY(52deg)`;wheel.append(c)}
+ document.body.append(box);wheel.animate([{rotate:"-150deg"},{rotate:"20deg",offset:.55},{rotate:"70deg"}],{duration:3000,easing:"cubic-bezier(.25,.7,.3,1)",fill:"forwards"});
+ setTimeout(()=>{done();box.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"}).onfinish=()=>box.remove()},3000)}
+function page(v){
+ if(v===document.body.classList.contains("vpage")||document.getElementById("vload"))return;
+ const swap=()=>{document.body.classList.toggle("vpage",v);if(!v)videos();[...$("pages").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===+v));if(!P)history.replaceState(null,"",v?"#video":location.pathname);scrollTo(0,0);dispatchEvent(new Event("resize"))};
+ if(v){stop();if(soundOn)$("sound").click();arc(swap)}else swap()}
 /* starting the video turns sleeve previews off, so the two don't play over each other */
 addEventListener("blur",()=>setTimeout(()=>{if(soundOn&&document.activeElement?.closest?.("#tvbox"))$("sound").click()}));
 function render(){
@@ -491,5 +530,9 @@ function extra(){
 const r0=render;render=function(){r0();extra()};extra();draw();addEventListener('resize',sit);
 if(!window.PREVIEW&&data.loader!==false)boot();else sit();
 })();
-</script></body>
+</script><script>
+$("pages").children[0].onclick=()=>page(false);$("pages").children[1].onclick=()=>page(true);
+if(location.hash==="#video")page(true);
+</script>
+</body>
 </html>
