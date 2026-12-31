@@ -256,6 +256,25 @@ body.vpage :is(#outnow,#stage,footer,#albums,#unreleased){display:none!important
 html[data-design=y2k] #pages{background:var(--yw,#fff);border:3px solid #0a0a14;border-radius:0;box-shadow:4px 4px 0 #0a0a14}
 @media (max-width:599px){#stage{height:max(350px,calc(100svh - 246px))!important}#pages{margin-bottom:8px}}
 #vload span{width:150px;height:205px;left:-75px;top:-102px}
+
+/* the whole picture on the front, folding round every side */
+.cover .wrap{left:0;width:230px}.spine .wrap{left:0;width:230px;transform:scaleX(-1);transform-origin:19px 0}
+.back::before,.edge::before,.lid::before,.base::before{width:230px}
+.back::before{left:0}.edge::before{left:0;transform-origin:115px 0}.lid::before,.base::before{left:0}
+.back::after,.edge::after{background:linear-gradient(90deg,#0006,#0001)}.lid::after{background:#fff2}.base::after{background:#0007}
+.spine::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#0005,#0001 45%,#fff3 90%,#0004)}
+/* shadows behind and under each sleeve */
+.slot::before{content:"";position:absolute;left:50%;width:36px;margin-left:-18px;top:8px;bottom:2px;box-shadow:8px 14px 26px 4px #000a;pointer-events:none;transition:width .45s,margin .45s}
+.slot.on::before{width:218px;margin-left:-109px;box-shadow:14px 24px 38px 6px #000b}
+.slot::after{bottom:-24px;height:26px;background:radial-gradient(closest-side,#000a,#0000)}
+/* lighter work while sliding on phones */
+#shelf .cover em{-webkit-backdrop-filter:none;backdrop-filter:none;background:#ffffffd9}
+.swipe .slot{will-change:transform}.swipe .rec{-webkit-backface-visibility:hidden}
+.swipe .slot.far :is(.back,.lid,.base,.edge){display:none}
+#shelf.dragging .disc i{animation-play-state:paused}#shelf.dragging .slot::before{transition:none}
+#vload canvas{position:absolute;inset:0;width:100%;height:100%}#vload b{text-shadow:0 2px 14px #000}
+@media (max-width:599px){footer>div{flex-wrap:nowrap;max-width:96vw}footer>div>*{padding-left:12px!important;padding-right:12px!important;white-space:nowrap;font-size:13px}}
+.swipe .slot::before{opacity:var(--sh,1);transition:opacity .2s!important}
 </style>
 </head>
 <body>
@@ -297,8 +316,8 @@ const phone=()=>innerWidth<600;
 /* Phone shelf: sleeves follow the finger. Only transforms change, so nothing reflows while moving. */
 let pos=null,anim=0,drag=null;
 function pose3d(){slots.forEach((s,k)=>{const d=k-pos,a=Math.abs(d),f=Math.max(0,1-a),far=d>0?235:150;
- s.style.transform=`translateX(${Math.sign(d)*(a<1?a*far:far+(a-1)*42)}px)`;s.style.visibility=a>7?"hidden":"";
- s.style.zIndex=100-Math.round(a*10);
+ s.style.transform=`translateX(${Math.sign(d)*(a<1?a*far:far+(a-1)*42)}px)`;s.style.visibility=a>5?"hidden":"";
+ s.style.zIndex=100-Math.round(a*10);s.classList.toggle("far",a>2.5);s.style.setProperty("--sh",f<.03||f>.97?1:0);
  const q=Math.max(0,(f-.2)/.8),turn=q*q*(3-2*q),out2=Math.sin(Math.PI*f),rec=s.querySelector(".rec");
  rec.style.transform=`translate3d(0,${-14*out2}px,${-115+96*f+70*out2}px) rotateY(${90-90*turn}deg)`;
  rec.style.scale=`${1+.05*f} calc(var(--h,1) * ${1-f} + ${1.05*f})`;rec.style.rotate=`calc(var(--lean,0deg) * ${1-f})`;
@@ -310,11 +329,11 @@ function swipe(e){
  if(!drag){if(Math.abs(e.clientX-sx)<6)return;cancelAnimationFrame(anim);drag={x:e.clientX,p:pos,v:0,lx:e.clientX,t:e.timeStamp};stage.setPointerCapture(e.pointerId)}
  const unit=120*(+shelf.style.zoom||1),n=data.songs.length-1;let p=drag.p-(e.clientX-drag.x)/unit;
  if(p<0)p*=.3;else if(p>n)p=n+(p-n)*.3;
- drag.v=(drag.lx-e.clientX)/unit/Math.max(8,e.timeStamp-drag.t);drag.lx=e.clientX;drag.t=e.timeStamp;pos=p;pose3d();
+ drag.v=(drag.lx-e.clientX)/unit/Math.max(8,e.timeStamp-drag.t);drag.lx=e.clientX;drag.t=e.timeStamp;pos=p;shelf.classList.add("dragging");anim=anim&&cancelAnimationFrame(anim)||requestAnimationFrame(pose3d);
  const i=Math.max(0,Math.min(n,Math.round(p)));
  if(i!==cur){cur=i;slots.forEach((s,k)=>s.classList.toggle("on",k===i));$("title").textContent=data.songs[i].title}}
 function settle(e){if(!drag)return;const n=data.songs.length-1,fling=e.timeStamp-drag.t<90?Math.max(-2,Math.min(2,drag.v*170)):0;
- const to=Math.max(0,Math.min(n,Math.round(pos+fling)));drag=null;select(to)}
+ const to=Math.max(0,Math.min(n,Math.round(pos+fling)));drag=null;shelf.classList.remove("dragging");select(to)}
 function center(){shelf.style.translate="0px";if(phone()&&slots.length)glide(cur)}
 function fit(){const sw=phone();if(shelf.classList.contains("swipe")&&!sw)slots.forEach(s=>(s.style.zIndex="",[s,s.querySelector(".rec"),s.querySelector(".disc")].forEach(x=>{x.style.scale=x.style.rotate=x.style.transform=x.style.opacity=x.style.translate=x.style.visibility=""})));shelf.classList.toggle("swipe",sw);shelf.style.zoom=Math.min(1.3,innerWidth/(phone()?450:data.songs.length*40+420),(stage.clientHeight||500)/440);center()}
 function listen(s){if(!s)return;stop();
@@ -416,15 +435,39 @@ function videos(){
   card.onclick=play;card.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();play()}};return card}))}
 function arc(done){
  if(document.documentElement.classList.contains("calm")||matchMedia("(prefers-reduced-motion: reduce)").matches)return done();
- const ids=(data.videos||[]).map(v=>ytid(v?.url)).filter(Boolean),cols=["#f5b8e4","#aef0ea","#9db4ff","#ffd9a8","#e9e4f5"];
- const wheel=el("div",{className:"wheel"}),box=el("div",{id:"vload"},el("div",{className:"tilt"},wheel),el("b",{textContent:"Videos"}));
- for(let n=0;n<40;n++){const c=el("span");c.style.background=(ids.length?`url("https://i.ytimg.com/vi/${ids[n%ids.length]}/hqdefault.jpg") center/cover,`:"")+`linear-gradient(160deg,${cols[n%5]},${cols[(n+2)%5]})`;c.style.transform=`rotate(${n*9}deg) translateY(calc(var(--r) * -1)) perspective(520px) rotateY(52deg)`;wheel.append(c)}
- document.body.append(box);wheel.animate([{rotate:"-150deg"},{rotate:"20deg",offset:.55},{rotate:"70deg"}],{duration:3000,easing:"cubic-bezier(.25,.7,.3,1)",fill:"forwards"});
- setTimeout(()=>{done();box.animate([{opacity:1},{opacity:0}],{duration:350,fill:"forwards"}).onfinish=()=>box.remove()},3000)}
+ /* one canvas instead of dozens of 3D layers, so phones can draw it without dropping tiles */
+ const dpr=Math.min(2,devicePixelRatio||1),W=innerWidth,H=innerHeight,cv=el("canvas"),box=el("div",{id:"vload"},cv,el("b",{textContent:"Videos"})),g=cv.getContext("2d");
+ cv.width=W*dpr;cv.height=H*dpr;document.body.append(box);
+ const cw=200,ch=270,tints=["#f2a9d8","#8fe3dc","#8aa4ff","#ffd59a","#ded6f4","#b9e3ff"];
+ const faces=vArt.map((im,n)=>{const c=el("canvas",{width:cw,height:ch}),x=c.getContext("2d"),tint=tints[n%6],round=(l,t,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(l,t,w,h,r):x.rect(l,t,w,h)};
+  round(0,0,cw,ch,16);x.fillStyle=tint;x.fill();round(9,9,cw-18,ch-64,10);x.save();x.clip();x.fillStyle="#1b1d2a";x.fillRect(0,0,cw,ch);
+  if(im.img&&im.img.complete&&im.img.naturalWidth){const i=im.img,k=Math.max((cw-18)/i.naturalWidth,(ch-64)/i.naturalHeight);x.drawImage(i,cw/2-i.naturalWidth*k/2,9+(ch-64)/2-i.naturalHeight*k/2,i.naturalWidth*k,i.naturalHeight*k)}
+  else{const q=x.createLinearGradient(0,0,cw,ch);q.addColorStop(0,tint);q.addColorStop(1,tints[(n+2)%6]);x.fillStyle=q;x.fillRect(0,0,cw,ch)}
+  x.restore();x.fillStyle="#14151c";x.font="700 17px system-ui,sans-serif";x.fillText(String(im.name||data.name).slice(0,18),14,ch-30);x.font="600 11px system-ui,sans-serif";x.fillText(String(data.name).toUpperCase(),14,ch-13);
+  const gl=x.createLinearGradient(0,0,cw,ch);gl.addColorStop(0,"#fff8");gl.addColorStop(.3,"#fff0");gl.addColorStop(.75,"#fff0");gl.addColorStop(1,"#fff5");round(1,1,cw-2,ch-2,16);x.fillStyle=gl;x.fill();x.lineWidth=2.5;x.strokeStyle="#fffc";x.stroke();return c});
+ const N=22,U=Math.min(W,H*.62),lerp=(a,b,m)=>a+(b-a)*m,ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+ let t0,finished=false;
+ function frame(now){t0??=now;const s=(now-t0)/1000,m=ease(Math.max(0,Math.min(1,(s-1.25)/.7)));
+  g.setTransform(dpr,0,0,dpr,0,0);g.fillStyle="#030305";g.fillRect(0,0,W,H);
+  for(let i=0;i<N;i++){const u=((i/N+s*.11)%1+1)%1,
+    /* first a fanned arc sweeping over, then a rising staircase of cards */
+    a=-2.75+u*2.7,ax=W*.5+Math.cos(a)*U*.62,ay=H*.66+Math.sin(a)*U*.78,ar=a+Math.PI/2,
+    bx=lerp(-U*.2,W+U*.2,u),by=lerp(H*.92,H*.08,u)+Math.sin(u*Math.PI)*H*.05,br=-.3,
+    z=lerp(.55+u*.6,.6+Math.sin(u*Math.PI)*.55,m),k=z*U/520,edge=Math.min(1,u*9,(1-u)*9);
+   g.save();g.translate(lerp(ax,bx,m),lerp(ay,by,m));g.rotate(lerp(ar,br,m));g.transform(lerp(.62,.9,m),lerp(.1,.34,m),lerp(0,-.12,m),lerp(1,.72,m),0,0);g.scale(k,k);
+   g.globalAlpha=edge;g.fillStyle="#0009";g.fillRect(-cw/2+10,-ch/2+14,cw,ch);g.globalAlpha=edge*Math.min(1,.45+z*.6);g.drawImage(faces[i%faces.length],-cw/2,-ch/2);g.restore()}
+  if(s<3)requestAnimationFrame(frame)}
+ requestAnimationFrame(frame);
+ const end=()=>{if(finished)return;finished=true;done();box.animate([{opacity:1},{opacity:0}],{duration:400,fill:"forwards"}).onfinish=()=>box.remove()};
+ setTimeout(end,3000)}
+/* fetch the card pictures ahead of time so the loading screen never waits for them */
+let vArt=[{}];
+function loadArt(){const items=[...(data.videos||[]).filter(v=>v&&ytid(v.url)).map(v=>({name:v.title,src:"https://i.ytimg.com/vi/"+ytid(v.url)+"/hqdefault.jpg"})),...(data.songs||[]).filter(s=>media(s.img)).map(s=>({name:s.title,src:media(s.img)}))];
+ vArt=items.length?items.slice(0,14).map(it=>{const img=new Image();img.src=it.src;return{name:it.name,img}}):[0,1,2,3,4,5].map(()=>({}))}
 function page(v){
  if(v===document.body.classList.contains("vpage")||document.getElementById("vload"))return;
- const swap=()=>{document.body.classList.toggle("vpage",v);if(!v)videos();[...$("pages").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===+v));if(!P)history.replaceState(null,"",v?"#video":location.pathname);scrollTo(0,0);dispatchEvent(new Event("resize"))};
- if(v){stop();if(soundOn)$("sound").click();arc(swap)}else swap()}
+ const swap=()=>{loadArt();document.body.classList.toggle("vpage",v);if(!v)videos();[...$("pages").children].forEach((b,i)=>b.setAttribute("aria-pressed",i===+v));if(!P)history.replaceState(null,"",v?"#video":location.pathname);scrollTo(0,0);dispatchEvent(new Event("resize"))};
+ if(v){loadArt();stop();if(soundOn)$("sound").click();arc(swap)}else swap()}
 /* starting the video turns sleeve previews off, so the two don't play over each other */
 addEventListener("blur",()=>setTimeout(()=>{if(soundOn&&document.activeElement?.closest?.("#tvbox"))$("sound").click()}));
 function render(){
@@ -525,6 +568,7 @@ function extra(){
  [['pink','--yp'],['white','--yw'],['lime','--yl'],['blue','--yb']].forEach(([k,v])=>y[k]?r.setProperty(v,y[k]):r.removeProperty(v));
  let e=document.getElementById('endless');const src=data.bgEndless&&(data.bg||data.bgLite);
  if(!src){e?.remove()}else{if(!e){e=el2('div','endless');c.before(e);e.animate([{backgroundPosition:'0 0'},{backgroundPosition:'420px 840px'}],{duration:30000,iterations:Infinity})}e.style.backgroundImage=`url("${pic(src)}")`}
+ loadArt();
  const cr=document.getElementById('credit');cr.firstChild.textContent=data.creditTitle??'Created by Nathan Antonio Oketcho';cr.lastChild.textContent=data.creditText??'Made for the creative expression of musical artists.';
  sit()}
 const r0=render;render=function(){r0();extra()};extra();draw();addEventListener('resize',sit);
